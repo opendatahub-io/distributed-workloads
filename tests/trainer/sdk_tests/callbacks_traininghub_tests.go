@@ -215,12 +215,6 @@ const (
 	jitTrainingHubInstall = "training-hub>=0.11.0"
 )
 
-// JIT checkpoint scenarios run by the notebook (see its first cell).
-const (
-	JitScenarioResume     = "resume"
-	JitScenarioIncomplete = "incomplete"
-)
-
 // jitGpuCount returns how many GPUs the single training node uses: JIT_NUM_GPUS
 // when set, otherwise requested, capped at the most GPUs any worker node has so
 // a cluster with only single-GPU nodes still runs the test on 1 GPU.
@@ -252,14 +246,14 @@ func jitGpuCount(test support.Test, requested int) int {
 	return requested
 }
 
-// RunJitCheckpointTrainingHub runs one JIT checkpoint scenario for a Training Hub
+// RunJitCheckpointTrainingHub runs the JIT checkpoint save-and-resume test for a Training Hub
 // algorithm (lora_sft, sft or osft) through TrainingHubTrainer on a single node.
 // It uses requestedGpus GPUs (or JIT_NUM_GPUS), falling back to fewer when no
 // node has that many.
-func RunJitCheckpointTrainingHub(t *testing.T, algorithm, scenario string, requestedGpus int) {
+func RunJitCheckpointTrainingHub(t *testing.T, algorithm string, requestedGpus int) {
 	test := support.With(t)
 	gpus := jitGpuCount(test, requestedGpus)
-	test.T().Logf("Running JIT checkpoint %s/%s on 1 node with %d GPU(s)", algorithm, scenario, gpus)
+	test.T().Logf("Running JIT checkpoint %s on 1 node with %d GPU(s)", algorithm, gpus)
 
 	namespace := test.NewTestNamespace()
 
@@ -311,7 +305,6 @@ func RunJitCheckpointTrainingHub(t *testing.T, algorithm, scenario string, reque
 		{Name: "AWS_STORAGE_BUCKET_JIT_DIR", Value: os.Getenv("AWS_STORAGE_BUCKET_JIT_DIR")},
 		{Name: "TRAINING_RUNTIME", Value: trainerutils.DefaultTrainingHubRuntimeCUDA},
 		{Name: "JIT_ALGORITHM", Value: algorithm},
-		{Name: "JIT_SCENARIO", Value: scenario},
 		{Name: "JIT_NUM_GPUS", Value: fmt.Sprintf("%d", gpus)},
 	}, buildKubeflowInstallEnv()...)
 	shellCmd := fmt.Sprintf(
@@ -348,7 +341,7 @@ func RunJitCheckpointTrainingHub(t *testing.T, algorithm, scenario string, reque
 
 	podName, containerName := support.WaitForDeploymentPodRunning(test, namespace.Name, deployment.Name)
 
-	// A resume scenario trains, suspends and resumes the same TrainJob.
+	// The notebook trains, suspends and resumes the same TrainJob.
 	err = support.PollPodLogsForStatus(test, namespace.Name, podName, containerName, support.TestTimeoutDouble)
 	test.Expect(err).ShouldNot(HaveOccurred(), "Deployment runner execution reported FAILURE")
 
@@ -358,5 +351,5 @@ func RunJitCheckpointTrainingHub(t *testing.T, algorithm, scenario string, reque
 		TailLines: &tail,
 	})
 	test.Expect(logs).To(ContainSubstring(jitResultPassMarker),
-		"Expected %q in notebook output for %s/%s on %d GPU(s)", jitResultPassMarker, algorithm, scenario, gpus)
+		"Expected %q in notebook output for %s on %d GPU(s)", jitResultPassMarker, algorithm, gpus)
 }
