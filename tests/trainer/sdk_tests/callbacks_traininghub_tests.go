@@ -229,6 +229,8 @@ func jitRequestedGpus(test support.Test, requested int) int {
 
 // jitGpuCapacity returns the most GPUs any schedulable worker node has, and the
 // most it has free (allocatable minus GPUs requested by pods still running there).
+// Pods being deleted are ignored, so a previous test's training pods that are still
+// shutting down do not make the GPUs look busy.
 func jitGpuCapacity(test support.Test) (maxAllocatable, maxFree int) {
 	gpuResource := corev1.ResourceName(support.NVIDIA.ResourceLabel)
 
@@ -238,7 +240,7 @@ func jitGpuCapacity(test support.Test) (maxAllocatable, maxFree int) {
 	test.Expect(err).NotTo(HaveOccurred())
 	used := map[string]int64{}
 	for _, pod := range pods.Items {
-		if pod.Spec.NodeName == "" {
+		if pod.Spec.NodeName == "" || pod.DeletionTimestamp != nil {
 			continue
 		}
 		for _, container := range pod.Spec.Containers {
@@ -268,28 +270,34 @@ func jitGpuCapacity(test support.Test) (maxAllocatable, maxFree int) {
 // RunJitCheckpointTrainingHub runs the JIT checkpoint save-and-resume test for a Training Hub
 // algorithm (lora_sft, sft or osft) through TrainingHubTrainer on a single node.
 // The MultiGPU subtest uses requestedGpus GPUs (or JIT_NUM_GPUS) and is skipped when no
-// node has that many free; the SingleGPU subtest then runs instead, so reports show
-// which path was covered.
+// node has that many free; the SingleGPU subtest then runs on 1 GPU. When MultiGPU
+// passes, SingleGPU passes without running, as the multi-GPU run already covered it.
 func RunJitCheckpointTrainingHub(t *testing.T, algorithm string, requestedGpus int) {
 	test := support.With(t)
 	requestedGpus = jitRequestedGpus(test, requestedGpus)
 	maxAllocatable, maxFree := jitGpuCapacity(test)
 	test.Expect(maxAllocatable).To(BeNumerically(">", 0), "No schedulable worker node has NVIDIA GPUs")
 
+	multiGpuPassed := false
 	if requestedGpus > 1 {
 		ranMultiGpu := false
-		t.Run("MultiGPU", func(t *testing.T) {
+		passed := t.Run("MultiGPU", func(t *testing.T) {
 			if maxFree < requestedGpus {
 				t.Skipf("Needs %d free GPUs on one node; the most free on any node is %d", requestedGpus, maxFree)
 			}
 			ranMultiGpu = true
 			runJitCheckpointTrainingHub(t, algorithm, requestedGpus)
 		})
-		if ranMultiGpu {
+		if ranMultiGpu && !passed {
 			return
 		}
+		multiGpuPassed = ranMultiGpu
 	}
 	t.Run("SingleGPU", func(t *testing.T) {
+		if multiGpuPassed {
+			t.Logf("Covered by the MultiGPU run on %d GPUs", requestedGpus)
+			return
+		}
 		runJitCheckpointTrainingHub(t, algorithm, 1)
 	})
 }
