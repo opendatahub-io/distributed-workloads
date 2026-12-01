@@ -215,44 +215,87 @@ const (
 	jitTrainingHubInstall = "training-hub>=0.11.0"
 )
 
-// jitGpuCount returns how many GPUs the single training node uses: JIT_NUM_GPUS
-// when set, otherwise requested, capped at the most GPUs any worker node has so
-// a cluster with only single-GPU nodes still runs the test on 1 GPU.
-func jitGpuCount(test support.Test, requested int) int {
-	if value := strings.TrimSpace(os.Getenv("JIT_NUM_GPUS")); value != "" {
-		parsed, err := strconv.Atoi(value)
-		test.Expect(err).NotTo(HaveOccurred(), "JIT_NUM_GPUS must be an integer, got %q", value)
-		test.Expect(parsed).To(BeNumerically(">", 0), "JIT_NUM_GPUS must be at least 1")
-		requested = parsed
+// jitRequestedGpus returns JIT_NUM_GPUS when set, otherwise requested.
+func jitRequestedGpus(test support.Test, requested int) int {
+	value := strings.TrimSpace(os.Getenv("JIT_NUM_GPUS"))
+	if value == "" {
+		return requested
+	}
+	parsed, err := strconv.Atoi(value)
+	test.Expect(err).NotTo(HaveOccurred(), "JIT_NUM_GPUS must be an integer, got %q", value)
+	test.Expect(parsed).To(BeNumerically(">", 0), "JIT_NUM_GPUS must be at least 1")
+	return parsed
+}
+
+// jitGpuCapacity returns the most GPUs any schedulable worker node has, and the
+// most it has free (allocatable minus GPUs requested by pods still running there).
+func jitGpuCapacity(test support.Test) (maxAllocatable, maxFree int) {
+	gpuResource := corev1.ResourceName(support.NVIDIA.ResourceLabel)
+
+	pods, err := test.Client().Core().CoreV1().Pods("").List(test.Ctx(), metav1.ListOptions{
+		FieldSelector: "status.phase!=Succeeded,status.phase!=Failed",
+	})
+	test.Expect(err).NotTo(HaveOccurred())
+	used := map[string]int64{}
+	for _, pod := range pods.Items {
+		if pod.Spec.NodeName == "" {
+			continue
+		}
+		for _, container := range pod.Spec.Containers {
+			gpus, ok := container.Resources.Requests[gpuResource]
+			if !ok {
+				gpus = container.Resources.Limits[gpuResource]
+			}
+			used[pod.Spec.NodeName] += gpus.Value()
+		}
 	}
 
 	nodes, err := test.Client().Core().CoreV1().Nodes().List(test.Ctx(), metav1.ListOptions{
 		LabelSelector: "!node-role.kubernetes.io/infra,node-role.kubernetes.io/worker",
 	})
 	test.Expect(err).NotTo(HaveOccurred())
-	maxGpus := 0
 	for _, node := range nodes.Items {
-		gpus := node.Status.Allocatable[corev1.ResourceName(support.NVIDIA.ResourceLabel)]
-		if count := int(gpus.Value()); count > maxGpus {
-			maxGpus = count
+		if node.Spec.Unschedulable {
+			continue
 		}
+		gpus := node.Status.Allocatable[gpuResource]
+		maxAllocatable = max(maxAllocatable, int(gpus.Value()))
+		maxFree = max(maxFree, int(gpus.Value()-used[node.Name]))
 	}
-	test.Expect(maxGpus).To(BeNumerically(">", 0), "No worker node has NVIDIA GPUs")
-
-	if requested > maxGpus {
-		test.T().Logf("Requested %d GPUs but the largest node has %d; running on %d", requested, maxGpus, maxGpus)
-		return maxGpus
-	}
-	return requested
+	return maxAllocatable, maxFree
 }
 
 // RunJitCheckpointTrainingHub runs the JIT checkpoint save-and-resume test for a Training Hub
 // algorithm (lora_sft, sft or osft) through TrainingHubTrainer on a single node.
-// It uses requestedGpus GPUs (or JIT_NUM_GPUS), falling back to fewer when no
-// node has that many.
+// The MultiGPU subtest uses requestedGpus GPUs (or JIT_NUM_GPUS) and is skipped when no
+// node has that many free; the SingleGPU subtest then runs instead, so reports show
+// which path was covered.
 func RunJitCheckpointTrainingHub(t *testing.T, algorithm string, requestedGpus int) {
 	test := support.With(t)
-	gpus := jitGpuCount(test, requestedGpus)
+	requestedGpus = jitRequestedGpus(test, requestedGpus)
+	maxAllocatable, maxFree := jitGpuCapacity(test)
+	test.Expect(maxAllocatable).To(BeNumerically(">", 0), "No schedulable worker node has NVIDIA GPUs")
+
+	if requestedGpus > 1 {
+		ranMultiGpu := false
+		t.Run("MultiGPU", func(t *testing.T) {
+			if maxFree < requestedGpus {
+				t.Skipf("Needs %d free GPUs on one node; the most free on any node is %d", requestedGpus, maxFree)
+			}
+			ranMultiGpu = true
+			runJitCheckpointTrainingHub(t, algorithm, requestedGpus)
+		})
+		if ranMultiGpu {
+			return
+		}
+	}
+	t.Run("SingleGPU", func(t *testing.T) {
+		runJitCheckpointTrainingHub(t, algorithm, 1)
+	})
+}
+
+func runJitCheckpointTrainingHub(t *testing.T, algorithm string, gpus int) {
+	test := support.With(t)
 	test.T().Logf("Running JIT checkpoint %s on 1 node with %d GPU(s)", algorithm, gpus)
 
 	namespace := test.NewTestNamespace()
