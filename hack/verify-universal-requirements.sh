@@ -40,7 +40,12 @@ verify_image() {
         return 1
     fi
 
-    if [[ "$(head -n 1 "$requirements")" != "$expected_index" ]]; then
+    # uv emits the directive as "--index-url <url>" (space-separated) while the
+    # Dockerfiles use the "--index-url=<url>" form; compare the URLs.
+    actual_index=$(
+        sed -nE '1s/^--index-url[= ]([^[:space:]]+).*/\1/p' "$requirements"
+    )
+    if [[ "--index-url=$actual_index" != "$expected_index" ]]; then
         echo "$requirements: index URL does not match $dockerfile" >&2
         return 1
     fi
