@@ -174,11 +174,16 @@ func getTrainingHubNotebookCommand(rayImage, scriptConfigMap, algorithm, pvcName
 		"/bin/sh",
 		"-c",
 		s3Exports +
+			// codeflare-sdk 0.40.1 authenticates via kube-authkit, whose
+			// auto-detection prefers the pod's service account over the
+			// kubeconfig the notebook writes with `oc login`. The notebook SA
+			// has no ray.io permissions, so export the test user's token
+			// (kube-authkit checks these before in-cluster credentials).
+			"export AUTHKIT_TOKEN={{.KubernetesUserBearerToken}} AUTHKIT_API_HOST={{.OpenShiftApiUrl}}; " +
 			// The notebook image's codeflare-sdk has proven unstable (broken dev
 			// builds have shipped, e.g. calling build_ray_cluster_spec as a method
 			// that doesn't exist). Install a known-good release so test results
-			// don't depend on notebook image drift. The notebook also bypasses the
-			// SDK's hardcoded ray version check, which never matches custom images.
+			// don't depend on notebook image drift.
 			"pip install 'codeflare-sdk==0.40.1' && " +
 			"pip install papermill huggingface_hub datasets s3fs && " +
 			"if papermill /opt/app-root/notebooks/{{.NotebookConfigMapFileName}}" +
