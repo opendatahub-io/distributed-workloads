@@ -19,14 +19,12 @@ package sdk_tests
 import (
 	"fmt"
 	"os"
-	"strconv"
 	"strings"
 	"testing"
 
 	. "github.com/onsi/gomega"
 
 	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	common "github.com/opendatahub-io/distributed-workloads/tests/common"
 	support "github.com/opendatahub-io/distributed-workloads/tests/common/support"
@@ -215,94 +213,9 @@ const (
 	jitTrainingHubInstall = "training-hub>=0.11.0"
 )
 
-// jitRequestedGpus returns JIT_NUM_GPUS when set, otherwise requested.
-func jitRequestedGpus(test support.Test, requested int) int {
-	value := strings.TrimSpace(os.Getenv("JIT_NUM_GPUS"))
-	if value == "" {
-		return requested
-	}
-	parsed, err := strconv.Atoi(value)
-	test.Expect(err).NotTo(HaveOccurred(), "JIT_NUM_GPUS must be an integer, got %q", value)
-	test.Expect(parsed).To(BeNumerically(">", 0), "JIT_NUM_GPUS must be at least 1")
-	return parsed
-}
-
-// jitGpuCapacity returns the most GPUs any schedulable worker node has, and the
-// most it has free (allocatable minus GPUs requested by pods still running there).
-// Pods being deleted are ignored, so a previous test's training pods that are still
-// shutting down do not make the GPUs look busy.
-func jitGpuCapacity(test support.Test) (maxAllocatable, maxFree int) {
-	gpuResource := corev1.ResourceName(support.NVIDIA.ResourceLabel)
-
-	pods, err := test.Client().Core().CoreV1().Pods("").List(test.Ctx(), metav1.ListOptions{
-		FieldSelector: "status.phase!=Succeeded,status.phase!=Failed",
-	})
-	test.Expect(err).NotTo(HaveOccurred())
-	used := map[string]int64{}
-	for _, pod := range pods.Items {
-		if pod.Spec.NodeName == "" || pod.DeletionTimestamp != nil {
-			continue
-		}
-		for _, container := range pod.Spec.Containers {
-			gpus, ok := container.Resources.Requests[gpuResource]
-			if !ok {
-				gpus = container.Resources.Limits[gpuResource]
-			}
-			used[pod.Spec.NodeName] += gpus.Value()
-		}
-	}
-
-	nodes, err := test.Client().Core().CoreV1().Nodes().List(test.Ctx(), metav1.ListOptions{
-		LabelSelector: "!node-role.kubernetes.io/infra,node-role.kubernetes.io/worker",
-	})
-	test.Expect(err).NotTo(HaveOccurred())
-	for _, node := range nodes.Items {
-		if node.Spec.Unschedulable {
-			continue
-		}
-		gpus := node.Status.Allocatable[gpuResource]
-		maxAllocatable = max(maxAllocatable, int(gpus.Value()))
-		maxFree = max(maxFree, int(gpus.Value()-used[node.Name]))
-	}
-	return maxAllocatable, maxFree
-}
-
 // RunJitCheckpointTrainingHub runs the JIT checkpoint save-and-resume test for a Training Hub
-// algorithm (lora_sft, sft or osft) through TrainingHubTrainer on a single node.
-// The MultiGPU subtest uses requestedGpus GPUs (or JIT_NUM_GPUS) and is skipped when no
-// node has that many free; the SingleGPU subtest then runs on 1 GPU. When MultiGPU
-// passes, SingleGPU passes without running, as the multi-GPU run already covered it.
-func RunJitCheckpointTrainingHub(t *testing.T, algorithm string, requestedGpus int) {
-	test := support.With(t)
-	requestedGpus = jitRequestedGpus(test, requestedGpus)
-	maxAllocatable, maxFree := jitGpuCapacity(test)
-	test.Expect(maxAllocatable).To(BeNumerically(">", 0), "No schedulable worker node has NVIDIA GPUs")
-
-	multiGpuPassed := false
-	if requestedGpus > 1 {
-		ranMultiGpu := false
-		passed := t.Run("MultiGPU", func(t *testing.T) {
-			if maxFree < requestedGpus {
-				t.Skipf("Needs %d free GPUs on one node; the most free on any node is %d", requestedGpus, maxFree)
-			}
-			ranMultiGpu = true
-			runJitCheckpointTrainingHub(t, algorithm, requestedGpus)
-		})
-		if ranMultiGpu && !passed {
-			return
-		}
-		multiGpuPassed = ranMultiGpu
-	}
-	t.Run("SingleGPU", func(t *testing.T) {
-		if multiGpuPassed {
-			t.Logf("Covered by the MultiGPU run on %d GPUs", requestedGpus)
-			return
-		}
-		runJitCheckpointTrainingHub(t, algorithm, 1)
-	})
-}
-
-func runJitCheckpointTrainingHub(t *testing.T, algorithm string, gpus int) {
+// algorithm (lora_sft, sft or osft) through TrainingHubTrainer on a single node with gpus GPUs.
+func RunJitCheckpointTrainingHub(t *testing.T, algorithm string, gpus int) {
 	test := support.With(t)
 	test.T().Logf("Running JIT checkpoint %s on 1 node with %d GPU(s)", algorithm, gpus)
 
@@ -332,6 +245,7 @@ func runJitCheckpointTrainingHub(t *testing.T, algorithm string, gpus int) {
 	accessKey, _ := support.GetStorageBucketAccessKeyId()
 	secretKey, _ := support.GetStorageBucketSecretKey()
 	bucket, _ := support.GetStorageBucketName()
+	jitDir, _ := support.GetStorageBucketJitDir()
 
 	storageClass, err := support.GetRWXStorageClass(test)
 	test.Expect(err).NotTo(HaveOccurred(), "Failed to find an RWX supporting StorageClass")
@@ -353,19 +267,20 @@ func runJitCheckpointTrainingHub(t *testing.T, algorithm string, gpus int) {
 		{Name: "AWS_ACCESS_KEY_ID", Value: accessKey},
 		{Name: "AWS_SECRET_ACCESS_KEY", Value: secretKey},
 		{Name: "AWS_STORAGE_BUCKET", Value: bucket},
-		{Name: "AWS_STORAGE_BUCKET_JIT_DIR", Value: os.Getenv("AWS_STORAGE_BUCKET_JIT_DIR")},
+		{Name: "AWS_STORAGE_BUCKET_JIT_DIR", Value: jitDir},
 		{Name: "TRAINING_RUNTIME", Value: trainerutils.DefaultTrainingHubRuntimeCUDA},
 		{Name: "JIT_ALGORITHM", Value: algorithm},
 		{Name: "JIT_NUM_GPUS", Value: fmt.Sprintf("%d", gpus)},
 	}, buildKubeflowInstallEnv()...)
+	// A failure in any step, including the installs, reports NOTEBOOK_STATUS: FAILURE
+	// instead of leaving the poll below to time out.
 	shellCmd := fmt.Sprintf(
-		"set -e; "+
-			"python -m pip install --quiet --no-cache-dir --break-system-packages papermill && "+
+		"if python -m pip install --quiet --no-cache-dir --break-system-packages papermill && "+
 			"python -m pip install --quiet --no-cache-dir --break-system-packages %s && "+
 			"python -m pip install --quiet --no-cache-dir --break-system-packages %s && "+
 			"cp /opt/app-root/notebooks/%s /opt/app-root/src/%s && "+
 			"python /opt/app-root/notebooks/%s && "+
-			"if python -m papermill -k python3 /opt/app-root/notebooks/%s /opt/app-root/src/out.ipynb --log-output; "+
+			"python -m papermill -k python3 /opt/app-root/notebooks/%s /opt/app-root/src/out.ipynb --log-output; "+
 			"then echo 'NOTEBOOK_STATUS: SUCCESS'; else echo 'NOTEBOOK_STATUS: FAILURE'; fi; sleep infinity",
 		ShellQuote(jitTrainingHubInstall),
 		ShellQuote(kubeflowSdkGitInstall),
@@ -392,8 +307,9 @@ func runJitCheckpointTrainingHub(t *testing.T, algorithm string, gpus int) {
 
 	podName, containerName := support.WaitForDeploymentPodRunning(test, namespace.Name, deployment.Name)
 
-	// The notebook trains, suspends and resumes the same TrainJob.
-	err = support.PollPodLogsForStatus(test, namespace.Name, podName, containerName, support.TestTimeoutDouble)
+	// The notebook trains, suspends and resumes the same TrainJob. Its own timeouts
+	// add up to less than this, so a slow run fails with the notebook's error.
+	err = support.PollPodLogsForStatus(test, namespace.Name, podName, containerName, support.TestTimeoutGpuProvisioning)
 	test.Expect(err).ShouldNot(HaveOccurred(), "Deployment runner execution reported FAILURE")
 
 	var tail int64 = 2000

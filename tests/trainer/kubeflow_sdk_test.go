@@ -87,24 +87,45 @@ func TestOsftCallbacksTrainingHubSingleNodeSingleGPU(t *testing.T) {
 	sdktests.RunOsftCallbacksTrainingHub(t, 1)
 }
 
-// TestJitCheckpointLoraSftTrainingHubSingleNode tests that LoRA SFT saves a JIT checkpoint on SIGTERM and a new job resumes from it,
-// on 2 free GPUs (or JIT_NUM_GPUS); when no node has 2 free, MultiGPU is skipped and SingleGPU runs on 1
-func TestJitCheckpointLoraSftTrainingHubSingleNode(t *testing.T) {
+// TestJitCheckpointLoraSftTrainingHubSingleNodeSingleGPU tests that LoRA SFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with a single GPU
+func TestJitCheckpointLoraSftTrainingHubSingleNodeSingleGPU(t *testing.T) {
 	Tags(t, KftoCuda, Gpu(support.NVIDIA))
+	sdktests.RunJitCheckpointTrainingHub(t, "lora_sft", 1)
+}
+
+// TestJitCheckpointLoraSftTrainingHubSingleNodeMultiGPU tests that LoRA SFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with 2 GPUs
+func TestJitCheckpointLoraSftTrainingHubSingleNodeMultiGPU(t *testing.T) {
+	Tags(t, KftoCuda, MultiGpu(support.NVIDIA, 2))
 	sdktests.RunJitCheckpointTrainingHub(t, "lora_sft", 2)
 }
 
-// TestJitCheckpointSftTrainingHubSingleNode tests that SFT saves a JIT checkpoint on SIGTERM and a new job resumes from it,
-// on 2 free GPUs (or JIT_NUM_GPUS); when no node has 2 free, MultiGPU is skipped and SingleGPU runs on 1
-func TestJitCheckpointSftTrainingHubSingleNode(t *testing.T) {
+// TestJitCheckpointSftTrainingHubSingleNodeSingleGPU tests that SFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with a single GPU
+func TestJitCheckpointSftTrainingHubSingleNodeSingleGPU(t *testing.T) {
 	Tags(t, KftoCuda, Gpu(support.NVIDIA))
+	sdktests.RunJitCheckpointTrainingHub(t, "sft", 1)
+}
+
+// TestJitCheckpointSftTrainingHubSingleNodeMultiGPU tests that SFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with 2 GPUs
+func TestJitCheckpointSftTrainingHubSingleNodeMultiGPU(t *testing.T) {
+	Tags(t, KftoCuda, MultiGpu(support.NVIDIA, 2))
 	sdktests.RunJitCheckpointTrainingHub(t, "sft", 2)
 }
 
-// TestJitCheckpointOsftTrainingHubSingleNode tests that OSFT saves a JIT checkpoint on SIGTERM and a new job resumes from it,
-// on 2 free GPUs (or JIT_NUM_GPUS); when no node has 2 free, MultiGPU is skipped and SingleGPU runs on 1
-func TestJitCheckpointOsftTrainingHubSingleNode(t *testing.T) {
+// TestJitCheckpointOsftTrainingHubSingleNodeSingleGPU tests that OSFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with a single GPU
+func TestJitCheckpointOsftTrainingHubSingleNodeSingleGPU(t *testing.T) {
 	Tags(t, KftoCuda, Gpu(support.NVIDIA))
+	sdktests.RunJitCheckpointTrainingHub(t, "osft", 1)
+}
+
+// TestJitCheckpointOsftTrainingHubSingleNodeMultiGPU tests that OSFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with 2 GPUs
+func TestJitCheckpointOsftTrainingHubSingleNodeMultiGPU(t *testing.T) {
+	Tags(t, KftoCuda, MultiGpu(support.NVIDIA, 2))
 	sdktests.RunJitCheckpointTrainingHub(t, "osft", 2)
 }
 
