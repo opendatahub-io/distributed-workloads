@@ -143,7 +143,7 @@ func (t *T) OutputDir() string {
 				}
 			}
 			t.T().Logf("Creating output directory in parent directory: %s", parent)
-			dir, err := os.MkdirTemp(parent, strings.ReplaceAll(t.T().Name(), "/", "_"))
+			dir, err := os.MkdirTemp(parent, t.T().Name())
 			if err != nil {
 				t.T().Fatalf("Error creating output directory: %v", err)
 			}
