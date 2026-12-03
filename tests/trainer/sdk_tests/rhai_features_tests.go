@@ -410,13 +410,6 @@ func runRhaiFeaturesTestWithConfig(t *testing.T, config RhaiFeatureConfig) {
 	if numGpusPerNode <= 0 {
 		numGpusPerNode = 1
 	}
-	datasetSampleLimit := os.Getenv("DATASET_SAMPLE_LIMIT")
-	if datasetSampleLimit == "" {
-		// Keep the amount of work per training process stable across CPU, GPU, and
-		// multi-GPU topologies while using fewer than the original 100 samples.
-		datasetSampleLimit = strconv.Itoa(20 * numNodes * numGpusPerNode)
-	}
-
 	env := append([]corev1.EnvVar{
 		{Name: "IPYTHONDIR", Value: "/tmp/.ipython"},
 		{Name: "OPENSHIFT_API_URL", Value: GetOpenShiftApiUrl(test)},
@@ -433,7 +426,6 @@ func runRhaiFeaturesTestWithConfig(t *testing.T, config RhaiFeatureConfig) {
 		{Name: "NUM_NODES", Value: fmt.Sprintf("%d", numNodes)},
 		{Name: "NUM_GPUS_PER_NODE", Value: fmt.Sprintf("%d", numGpusPerNode)},
 		{Name: "GPU_TYPE", Value: gpuType},
-		{Name: "DATASET_SAMPLE_LIMIT", Value: datasetSampleLimit},
 	}, s3Env...)
 	env = append(env, dataConnectionEnv...)
 	env = append(env, buildKubeflowInstallEnv()...)
