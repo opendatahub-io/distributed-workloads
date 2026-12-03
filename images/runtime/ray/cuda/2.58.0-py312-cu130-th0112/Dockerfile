@@ -85,29 +85,54 @@ RUN micropipenv install && rm -f ./Pipfile.lock
 # AIPCC index for pre-built CUDA wheels (all compiled against torch 2.13.0).
 ENV AIPCC_INDEX=https://console.redhat.com/api/pypi/public-rhai/rhoai/3.6/cuda13.0-ubi9/simple/
 
-# CUDA extensions from AIPCC — overwrites PyPI torch with the ABI-matched build.
-RUN pip install --no-cache-dir --no-deps --force-reinstall \
-    --extra-index-url ${AIPCC_INDEX} \
+# torch stack from PyPI. The AIPCC torch wheel (torch-2.13.0-1) links system
+# OpenMPI (libmpi_cxx.so.40 / libmpi.so.40), which UBI9 does not ship, so it
+# fails to load in this image. PyPI's torch 2.13.0+cu130 wheel — with its
+# nvidia-* CUDA dependency packages — is the stack this image has always
+# resolved to in practice and is validated against the AIPCC CUDA extension
+# wheels below. An explicit --index-url keeps the resolution deterministic.
+RUN pip install --no-cache-dir \
+    --index-url https://pypi.org/simple \
     "torch==2.13.0" \
     "torchvision==0.28.0" \
     "torchaudio==2.11.0" \
-    "triton==3.7.1" \
+    "triton==3.7.1"
+
+# CUDA extensions from AIPCC, ABI-matched to the torch 2.13.0 / CUDA 13 stack.
+RUN pip install --no-cache-dir --no-deps \
+    --index-url ${AIPCC_INDEX} \
     "vllm==0.31.0+rhaiv.2" \
     "flash-attn==2.8.3.post1" \
     "mamba-ssm==2.3.2.post1" \
     "causal-conv1d==1.7.0" \
     "xformers==0.0.35"
 
-# verl: --no-deps because its numpy<2.0.0 pin conflicts with vllm's numpy>=2.
+# verl: --no-deps because its numpy pin conflicts with vllm's numpy.
 # TransferQueue is a required runtime dependency of verl (imported unconditionally
 # in main_ppo.py) but not bundled in the verl wheel.
-RUN pip install --no-cache-dir --no-deps verl==0.9.0 && \
-    pip install --no-cache-dir --no-deps TransferQueue==0.1.8
+# verl is installed from upstream main, pinned to commit d577845e4e5c -- the
+# last commit before verl PR #8780 (2026-11-26) refactored the rollout
+# weight update onto the vLLM "reload" lifecycle and bumped verl's vLLM
+# requirement to 0.34.0; vllm 0.31.0+rhaiv.2 provides neither.
+# This pinned combination (verl main @ d577845e + TransferQueue 0.1.10 +
+# trl 1.12.0 + peft 0.22.0) fixes the two verl 0.9.x bugs that break
+# lora_grpo: tied-embedding bucketed weight transfer (verl issue #8014)
+# and the LoRA weight sync sending PEFT-named tensors that vLLM's add_lora
+# maps to zero layers (peft 0.21.x regression).
+RUN pip install --no-cache-dir --no-deps "verl @ git+https://github.com/verl-project/verl.git@d577845e4e5c" && \
+    pip install --no-cache-dir --no-deps TransferQueue==0.1.10
+
+# flashinfer: declared by vllm 0.31.0+rhaiv.2 but not bundled in its wheel.
+RUN pip install --no-cache-dir "flashinfer-python==0.7.0.post1"
+
+# trl is required by the lora_grpo backend (AutoModelForCausalLMWithValueHead);
+# its transformers/datasets deps are already satisfied by the stack above.
+RUN pip install --no-cache-dir trl==1.12.0
 
 # unsloth + unsloth-zoo: --no-deps because their torchao>=0.13.0 and
 # datasets constraints conflict with this image's torch 2.13.0 stack.
 RUN pip install --no-cache-dir --no-deps \
-    --extra-index-url ${AIPCC_INDEX} \
+    --index-url ${AIPCC_INDEX} \
     "unsloth==2026.10.19+rhaiv.0" \
     "unsloth-zoo==2026.10.19+rhaiv.0"
 
@@ -183,6 +208,13 @@ RUN dnf install -y golang gcc openssl-devel && \
 
 # Writable cache for Hugging Face datasets/models (container runs as non-root)
 ENV HF_HOME=/tmp/huggingface
+
+# flashinfer JIT workspace and XDG caches default to $HOME, which is not
+# writable in Ray pods running as non-root. Defined after all root build steps
+# so no root-owned cache dirs get baked into the image.
+RUN rm -rf /tmp/.cache /tmp/flashinfer
+ENV FLASHINFER_WORKSPACE_BASE=/tmp \
+    XDG_CACHE_HOME=/tmp/.cache
 
 # Restore user workspace
 USER 1001
