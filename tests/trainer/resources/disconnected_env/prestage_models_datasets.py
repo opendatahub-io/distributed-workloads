@@ -64,7 +64,7 @@ PRESETS: Dict[str, Dict[str, List[str]]] = {
     "rhai": {
         # Format: "source" or "source:custom/path"
         "models": ["distilgpt2:models/distilgpt2"],
-        "datasets": ["yahma/alpaca-cleaned:alpaca-cleaned-datasets"],
+        "datasets": ["yahma/alpaca-cleaned:alpaca-cleaned-e2e-80"],
         "description": "RHAI Features test - small model for quick testing",
     },
     "sft": {
@@ -97,13 +97,23 @@ PRESETS: Dict[str, Dict[str, List[str]]] = {
             "unsloth/qwen2.5-1.5b-instruct-unsloth-bnb-4bit:models/qwen2.5-1.5b-instruct-unsloth-bnb-4bit",
         ],
         "datasets": [
-            "yahma/alpaca-cleaned:alpaca-cleaned-datasets",
+            "yahma/alpaca-cleaned:alpaca-cleaned-e2e-80",
             "LipengCS/Table-GPT:table-gpt-data",
             "b-mc2/sql-create-context:txt-sql-data",
             "Agent-Ark/Toucan-1.5M:grpo-dataset",
         ],
         "description": "All models and datasets for trainer and Ray tests",
     },
+}
+
+# Keep the original dataset and schema while storing only the records required
+# by the largest RHAI E2E topology (2 nodes x 2 processes x 20 records).
+DATASET_MAX_SAMPLES = {
+    "yahma/alpaca-cleaned": 80,
+}
+
+DATASET_S3_PREFIXES = {
+    "yahma/alpaca-cleaned": "alpaca-cleaned-e2e-80",
 }
 
 
@@ -171,6 +181,8 @@ def get_s3_prefix(name: str, resource_type: str) -> str:
     if resource_type == "models":
         return f"models/{short_name}"
     elif resource_type == "datasets":
+        if name in DATASET_S3_PREFIXES:
+            return DATASET_S3_PREFIXES[name]
         # Match existing pattern: fashion-mnist-datasets, mnist-datasets
         return f"{short_name}-datasets"
     else:
@@ -188,8 +200,8 @@ def parse_resource_spec(spec: str, resource_type: str) -> Tuple[str, str]:
         'distilgpt2' -> ('distilgpt2', 'models/distilgpt2')
         'distilgpt2:my-models/gpt2' -> ('distilgpt2', 'my-models/gpt2')
         'distilgpt2:models/distilgpt2' -> ('distilgpt2', 'models/distilgpt2')
-        'yahma/alpaca-cleaned' -> ('yahma/alpaca-cleaned', 'alpaca-cleaned-datasets')
-        'yahma/alpaca-cleaned:alpaca-cleaned-datasets' -> ('yahma/alpaca-cleaned', 'alpaca-cleaned-datasets')
+        'yahma/alpaca-cleaned' -> ('yahma/alpaca-cleaned', 'alpaca-cleaned-e2e-80')
+        'yahma/alpaca-cleaned:custom-alpaca-data' -> ('yahma/alpaca-cleaned', 'custom-alpaca-data')
         'yahma/alpaca-cleaned:data/alpaca' -> ('yahma/alpaca-cleaned', 'data/alpaca')
     
     Returns:
@@ -377,7 +389,7 @@ def download_model(model_name: str, local_dir: str):
     print(f"  ✅ Model ready at: {local_dir} ({format_size(total_size)})")
 
 
-def download_dataset(dataset_name: str, local_dir: str):
+def download_dataset(dataset_name: str, local_dir: str, max_samples: int = None):
     """Download dataset from HuggingFace Hub. Caches to HF cache dir for resume.
     
     Special handling for specific datasets:
@@ -425,7 +437,10 @@ def download_dataset(dataset_name: str, local_dir: str):
         return
     
     # Standard dataset handling (Arrow format)
-    if local_path.exists() and (local_path / "dataset_info.json").exists():
+    if local_path.exists() and (
+        (local_path / "dataset_dict.json").exists()
+        or (local_path / "dataset_info.json").exists()
+    ):
         total_size = sum(f.stat().st_size for f in local_path.rglob("*") if f.is_file())
         print(f"  Dataset already downloaded ({format_size(total_size)}), skipping...")
         print(f"  ✅ Dataset ready at: {local_dir}")
@@ -437,6 +452,15 @@ def download_dataset(dataset_name: str, local_dir: str):
     
     # HuggingFace datasets has its own progress bars
     ds = load_dataset(dataset_name)
+
+    if max_samples is not None:
+        from datasets import DatasetDict
+
+        ds = DatasetDict({
+            split: split_dataset.select(range(min(max_samples, len(split_dataset))))
+            for split, split_dataset in ds.items()
+        })
+        print(f"  Selected the first {max_samples} records per split")
     
     print(f"  Saving dataset to disk...")
     ds.save_to_disk(local_dir)
@@ -523,7 +547,11 @@ def process_dataset(dataset_name: str, s3_client, bucket: str, download_dir: str
     Returns (s3_prefix, file_count, status) where status is 'uploaded', 'skipped', or 'exists'.
     """
     s3_prefix = custom_s3_prefix if custom_s3_prefix else get_s3_prefix(dataset_name, "datasets")
-    local_dir = os.path.join(download_dir, "datasets", dataset_name.replace("/", "_"))
+    max_samples = DATASET_MAX_SAMPLES.get(dataset_name)
+    local_name = dataset_name.replace("/", "_")
+    if max_samples is not None:
+        local_name = f"{local_name}_first_{max_samples}"
+    local_dir = os.path.join(download_dir, "datasets", local_name)
     
     print(f"\n>>> Processing dataset: {dataset_name}")
     print(f"    S3 target: s3://{bucket}/{s3_prefix}/")
@@ -540,7 +568,7 @@ def process_dataset(dataset_name: str, s3_client, bucket: str, download_dir: str
     
     # Download
     if not skip_download:
-        download_dataset(dataset_name, local_dir)
+        download_dataset(dataset_name, local_dir, max_samples=max_samples)
     else:
         print(f"  Skipping download (using existing: {local_dir})")
     

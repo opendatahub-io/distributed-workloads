@@ -197,7 +197,7 @@ The prestage script creates this structure:
 │       ├── config.json
 │       ├── model.safetensors
 │       └── ...
-├── alpaca-cleaned-datasets/                      # RHAI tests
+├── alpaca-cleaned-e2e-80/                        # RHAI tests (first 80 original records)
 │   ├── train/
 │   │   └── data-*.arrow
 │   ├── dataset_dict.json
@@ -280,7 +280,7 @@ export TEST_TIMEOUT_LONG="15m"
 ```bash
 # RHAI test - Model/dataset S3 paths (defaults shown)
 export MODEL_S3_PREFIX="models/distilgpt2"
-export DATASET_S3_PREFIX="alpaca-cleaned-datasets"
+export DATASET_S3_PREFIX="alpaca-cleaned-e2e-80"
 
 # TrainingHub SDK tests - S3 directory prefixes
 # These are passed to the notebooks via the Go test harness

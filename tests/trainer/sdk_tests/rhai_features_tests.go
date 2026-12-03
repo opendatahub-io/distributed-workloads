@@ -328,7 +328,7 @@ func runRhaiFeaturesTestWithConfig(t *testing.T, config RhaiFeatureConfig) {
 	}
 	datasetS3Prefix := os.Getenv("DATASET_S3_PREFIX")
 	if datasetS3Prefix == "" {
-		datasetS3Prefix = "alpaca-cleaned-datasets"
+		datasetS3Prefix = "alpaca-cleaned-e2e-80"
 	}
 
 	// Build S3 export commands for models/datasets (only if configured and bucket exists)
