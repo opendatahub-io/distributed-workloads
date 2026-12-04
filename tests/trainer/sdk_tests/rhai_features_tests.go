@@ -410,7 +410,6 @@ func runRhaiFeaturesTestWithConfig(t *testing.T, config RhaiFeatureConfig) {
 	if numGpusPerNode <= 0 {
 		numGpusPerNode = 1
 	}
-
 	env := append([]corev1.EnvVar{
 		{Name: "IPYTHONDIR", Value: "/tmp/.ipython"},
 		{Name: "OPENSHIFT_API_URL", Value: GetOpenShiftApiUrl(test)},
