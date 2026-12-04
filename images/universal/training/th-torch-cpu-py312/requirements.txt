@@ -72,7 +72,7 @@ botocore==1.43.117
     #   aiobotocore
     #   boto3
     #   s3transfer
-cachetools==7.3.4
+cachetools==7.3.5
     # via
     #   mlflow-skinny
     #   mlflow-tracing
