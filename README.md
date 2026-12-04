@@ -86,6 +86,7 @@ To download models and datasets from S3 compatible storage for TrainingHub SDK t
 * `AWS_STORAGE_BUCKET_SFT_DIR` (Optional) - S3 prefix for SFT test data (Qwen model + Table-GPT dataset). When not set, notebooks fall back to downloading from HuggingFace.
 * `AWS_STORAGE_BUCKET_OSFT_DIR` (Optional) - S3 prefix for OSFT test data (Qwen model + Table-GPT dataset). When not set, notebooks fall back to downloading from HuggingFace.
 * `AWS_STORAGE_BUCKET_LORA_DIR` (Optional) - S3 prefix for LoRA test data (Qwen model + Unsloth 4-bit variant + sql-create-context dataset). When not set, notebooks fall back to downloading from HuggingFace.
+* `AWS_STORAGE_BUCKET_JIT_DIR` (Optional) - S3 prefix for JIT checkpoint test data (SmolLM2-135M-Instruct model). When not set, the notebook falls back to downloading from HuggingFace.
 
 See `tests/trainer/resources/disconnected_env/README.md` for instructions on pre-staging S3 data for disconnected environments.
 
