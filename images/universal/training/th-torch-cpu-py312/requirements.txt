@@ -654,7 +654,6 @@ setproctitle==1.3.8
     # via openpipe-art
 setuptools==81.0.0
     # via
-    #   -c (workspace)
     #   tensorboard
     #   torch
     #   training-hub
@@ -697,7 +696,7 @@ tblib==3.2.2
     # via openpipe-art
 tenacity==9.2.1
     # via weave
-tensorboard==2.20.0
+tensorboard==2.21.0
     # via th-torch-cpu-universal-image (pyproject.toml)
 tensorboard-data-server==0.7.2 ; platform_machine != 'ppc64le' and platform_machine != 's390x'
     # via
