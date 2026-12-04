@@ -199,3 +199,124 @@ func verifyCallbacksFiredInNotebookLogs(test support.Test, namespace, podName, c
 	test.Expect(strings.Count(logs, callbackNotebookLogMarker)).To(BeNumerically(">", 0),
 		"Expected at least one callback log line in notebook output")
 }
+
+// JIT checkpoint tests: same Training Hub callback setup, plus a TrainJob that is
+// suspended mid-run and resumed.
+
+const (
+	jitNotebookName     = "jit_checkpoint_traininghub.ipynb"
+	jitNotebookPath     = "resources/callback/" + jitNotebookName
+	jitStepProbeName    = "jit_step_probe.py"
+	jitStepProbePath    = "resources/callback/" + jitStepProbeName
+	jitResultPassMarker = "JIT_E2E_RESULT: PASS"
+	// JIT checkpointing shipped in training-hub 0.11.0.
+	jitTrainingHubInstall = "training-hub>=0.11.0"
+)
+
+// RunJitCheckpointTrainingHub runs the JIT checkpoint save-and-resume test for a Training Hub
+// algorithm (lora_sft, sft or osft) through TrainingHubTrainer on a single node with gpus GPUs.
+func RunJitCheckpointTrainingHub(t *testing.T, algorithm string, gpus int) {
+	test := support.With(t)
+	test.T().Logf("Running JIT checkpoint %s on 1 node with %d GPU(s)", algorithm, gpus)
+
+	namespace := test.NewTestNamespace()
+
+	userName := common.GetNotebookUserName(test)
+	userToken := common.GenerateNotebookUserToken(test)
+	support.CreateUserRoleBindingWithClusterRole(test, userName, namespace.Name, "admin")
+	trainerutils.GrantTrainerUserAccess(test, userName, namespace.Name)
+
+	nb, err := os.ReadFile(jitNotebookPath)
+	test.Expect(err).NotTo(HaveOccurred(), fmt.Sprintf("failed to read notebook: %s", jitNotebookPath))
+
+	installScript, err := os.ReadFile(InstallScriptPath)
+	test.Expect(err).NotTo(HaveOccurred(), fmt.Sprintf("failed to read install script: %s", InstallScriptPath))
+
+	stepProbe, err := os.ReadFile(jitStepProbePath)
+	test.Expect(err).NotTo(HaveOccurred(), fmt.Sprintf("failed to read callback helper: %s", jitStepProbePath))
+
+	cm := support.CreateConfigMap(test, namespace.Name, map[string][]byte{
+		jitNotebookName:       nb,
+		InstallKubeflowScript: installScript,
+		jitStepProbeName:      stepProbe,
+	})
+
+	endpoint, _ := support.GetStorageBucketDefaultEndpoint()
+	accessKey, _ := support.GetStorageBucketAccessKeyId()
+	secretKey, _ := support.GetStorageBucketSecretKey()
+	bucket, _ := support.GetStorageBucketName()
+	jitDir, _ := support.GetStorageBucketJitDir()
+
+	storageClass, err := support.GetRWXStorageClass(test)
+	test.Expect(err).NotTo(HaveOccurred(), "Failed to find an RWX supporting StorageClass")
+	rwxPvc := support.CreatePersistentVolumeClaim(
+		test,
+		namespace.Name,
+		"20Gi",
+		support.AccessModes(corev1.ReadWriteMany),
+		support.StorageClassName(storageClass.Name),
+	)
+
+	env := append([]corev1.EnvVar{
+		{Name: "IPYTHONDIR", Value: "/tmp/.ipython"},
+		{Name: "OPENSHIFT_API_URL", Value: support.GetOpenShiftApiUrl(test)},
+		{Name: "NOTEBOOK_USER_TOKEN", Value: userToken},
+		{Name: "NOTEBOOK_NAMESPACE", Value: namespace.Name},
+		{Name: "SHARED_PVC_NAME", Value: rwxPvc.Name},
+		{Name: "AWS_DEFAULT_ENDPOINT", Value: endpoint},
+		{Name: "AWS_ACCESS_KEY_ID", Value: accessKey},
+		{Name: "AWS_SECRET_ACCESS_KEY", Value: secretKey},
+		{Name: "AWS_STORAGE_BUCKET", Value: bucket},
+		{Name: "AWS_STORAGE_BUCKET_JIT_DIR", Value: jitDir},
+		{Name: "TRAINING_RUNTIME", Value: trainerutils.DefaultTrainingHubRuntimeCUDA},
+		{Name: "JIT_ALGORITHM", Value: algorithm},
+		{Name: "JIT_NUM_GPUS", Value: fmt.Sprintf("%d", gpus)},
+	}, buildKubeflowInstallEnv()...)
+	// A failure in any step, including the installs, reports NOTEBOOK_STATUS: FAILURE
+	// instead of leaving the poll below to time out.
+	shellCmd := fmt.Sprintf(
+		"if python -m pip install --quiet --no-cache-dir --break-system-packages papermill && "+
+			"python -m pip install --quiet --no-cache-dir --break-system-packages %s && "+
+			"python -m pip install --quiet --no-cache-dir --break-system-packages %s && "+
+			"cp /opt/app-root/notebooks/%s /opt/app-root/src/%s && "+
+			"python /opt/app-root/notebooks/%s && "+
+			"python -m papermill -k python3 /opt/app-root/notebooks/%s /opt/app-root/src/out.ipynb --log-output; "+
+			"then echo 'NOTEBOOK_STATUS: SUCCESS'; else echo 'NOTEBOOK_STATUS: FAILURE'; fi; sleep infinity",
+		ShellQuote(jitTrainingHubInstall),
+		ShellQuote(kubeflowSdkGitInstall),
+		jitStepProbeName,
+		jitStepProbeName,
+		InstallKubeflowScript,
+		jitNotebookName,
+	)
+	command := []string{"/bin/sh", "-c", shellCmd}
+
+	deployment := trainerutils.CreateNotebookDeployment(
+		test,
+		namespace,
+		command,
+		cm.Name,
+		rwxPvc,
+		support.ContainerSizeMedium,
+		common.GetRecommendedNotebookImageFromImageStream(test, common.NotebookImageStreamTrainingHubCUDA),
+		env,
+	)
+	defer func() {
+		support.DeleteDeployment(test, namespace, deployment.Name)
+	}()
+
+	podName, containerName := support.WaitForDeploymentPodRunning(test, namespace.Name, deployment.Name)
+
+	// The notebook trains, suspends and resumes the same TrainJob. Its own timeouts
+	// add up to less than this, so a slow run fails with the notebook's error.
+	err = support.PollPodLogsForStatus(test, namespace.Name, podName, containerName, support.TestTimeoutGpuProvisioning)
+	test.Expect(err).ShouldNot(HaveOccurred(), "Deployment runner execution reported FAILURE")
+
+	var tail int64 = 2000
+	logs := support.GetPodLog(test, namespace.Name, podName, corev1.PodLogOptions{
+		Container: containerName,
+		TailLines: &tail,
+	})
+	test.Expect(logs).To(ContainSubstring(jitResultPassMarker),
+		"Expected %q in notebook output for %s on %d GPU(s)", jitResultPassMarker, algorithm, gpus)
+}

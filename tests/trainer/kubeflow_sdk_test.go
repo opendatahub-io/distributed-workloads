@@ -87,6 +87,48 @@ func TestOsftCallbacksTrainingHubSingleNodeSingleGPU(t *testing.T) {
 	sdktests.RunOsftCallbacksTrainingHub(t, 1)
 }
 
+// TestJitCheckpointLoraSftTrainingHubSingleNodeSingleGPU tests that LoRA SFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with a single GPU
+func TestJitCheckpointLoraSftTrainingHubSingleNodeSingleGPU(t *testing.T) {
+	Tags(t, KftoCuda, Gpu(support.NVIDIA))
+	sdktests.RunJitCheckpointTrainingHub(t, "lora_sft", 1)
+}
+
+// TestJitCheckpointLoraSftTrainingHubSingleNodeMultiGPU tests that LoRA SFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with 2 GPUs
+func TestJitCheckpointLoraSftTrainingHubSingleNodeMultiGPU(t *testing.T) {
+	Tags(t, KftoCuda, MultiGpu(support.NVIDIA, 2))
+	sdktests.RunJitCheckpointTrainingHub(t, "lora_sft", 2)
+}
+
+// TestJitCheckpointSftTrainingHubSingleNodeSingleGPU tests that SFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with a single GPU
+func TestJitCheckpointSftTrainingHubSingleNodeSingleGPU(t *testing.T) {
+	Tags(t, KftoCuda, Gpu(support.NVIDIA))
+	sdktests.RunJitCheckpointTrainingHub(t, "sft", 1)
+}
+
+// TestJitCheckpointSftTrainingHubSingleNodeMultiGPU tests that SFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with 2 GPUs
+func TestJitCheckpointSftTrainingHubSingleNodeMultiGPU(t *testing.T) {
+	Tags(t, KftoCuda, MultiGpu(support.NVIDIA, 2))
+	sdktests.RunJitCheckpointTrainingHub(t, "sft", 2)
+}
+
+// TestJitCheckpointOsftTrainingHubSingleNodeSingleGPU tests that OSFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with a single GPU
+func TestJitCheckpointOsftTrainingHubSingleNodeSingleGPU(t *testing.T) {
+	Tags(t, KftoCuda, Gpu(support.NVIDIA))
+	sdktests.RunJitCheckpointTrainingHub(t, "osft", 1)
+}
+
+// TestJitCheckpointOsftTrainingHubSingleNodeMultiGPU tests that OSFT saves a JIT checkpoint on SIGTERM
+// and the resumed TrainJob continues from it, on a single node with 2 GPUs
+func TestJitCheckpointOsftTrainingHubSingleNodeMultiGPU(t *testing.T) {
+	Tags(t, KftoCuda, MultiGpu(support.NVIDIA, 2))
+	sdktests.RunJitCheckpointTrainingHub(t, "osft", 2)
+}
+
 // Multi-node, multi-GPU tests (2 nodes, 1 GPU each)
 
 // TestOsftTrainingHubMultiNodeMultiGPU tests OSFT training using TrainingHubTrainer
