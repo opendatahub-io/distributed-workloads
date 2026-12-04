@@ -212,7 +212,7 @@ h11==0.16.0
     # via
     #   httpcore
     #   uvicorn
-h5py==3.16.0
+h5py==3.14.0
     # via
     #   keras
     #   tensorflow-rocm
@@ -634,7 +634,6 @@ sentencepiece==0.2.2
     #   unsloth-zoo
 setuptools==81.0.0
     # via
-    #   -c (workspace)
     #   tensorboard
     #   tensorflow-rocm
     #   torch
@@ -679,13 +678,11 @@ sympy==1.14.0
     # via
     #   torch
     #   training-hub
-tensorboard==2.20.0
-    # via
-    #   th-torch-rocm-universal-image (pyproject.toml)
-    #   tensorflow-rocm
+tensorboard==2.21.0
+    # via th-torch-rocm-universal-image (pyproject.toml)
 tensorboard-data-server==0.7.2
     # via tensorboard
-tensorflow-rocm==2.20.0+redhat
+tensorflow-rocm==2.21.0
     # via th-torch-rocm-universal-image (pyproject.toml)
 termcolor==3.3.0
     # via tensorflow-rocm
