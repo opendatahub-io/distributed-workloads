@@ -50,7 +50,7 @@ annotated-doc==0.0.7
     #   typer
 annotated-types==0.8.0
     # via pydantic
-anthropic==2.14.0
+anthropic==2.15.0
     # via vllm
 anyio==4.16.0
     # via
@@ -103,7 +103,7 @@ botocore==1.43.117
     #   aiobotocore
     #   boto3
     #   s3transfer
-cachetools==7.3.4
+cachetools==7.3.5
     # via
     #   mlflow-skinny
     #   mlflow-tracing
@@ -337,13 +337,13 @@ graphql-relay==3.2.0
     # via graphene
 graphviz==0.21
     # via polyfile-weave
-grpcio==1.85.4
+grpcio==1.86.0
     # via
     #   grpcio-status
     #   opentelemetry-exporter-otlp-proto-grpc
     #   pyspark-connect
     #   tensorboard
-grpcio-status==1.85.4
+grpcio-status==1.86.0
     # via pyspark-connect
 gunicorn==26.2.0
     # via mlflow
@@ -360,7 +360,7 @@ hjson==3.1.0
     # via deepspeed
 httpcore==1.0.9
     # via httpx
-httpcore2==2.16.2
+httpcore2==2.17.0
     # via httpx2
 httptools==0.9.0
     # via uvicorn
@@ -374,7 +374,7 @@ httpx==0.29.0
     #   litellm
     #   model-hosting-container-standards
     #   openai
-httpx2==2.16.2
+httpx2==2.17.0
     # via
     #   anthropic
     #   mcp
@@ -566,7 +566,7 @@ multiprocess==0.70.16
     # via
     #   datasets
     #   training-hub
-narwhals==2.29.0
+narwhals==2.30.0
     # via scikit-learn
 nccl-extensions==0.2.0
     # via flashinfer-python
@@ -777,7 +777,7 @@ packaging==26.4
     #   unsloth-zoo
     #   weave
     #   wheel
-pandas==3.1.1
+pandas==3.1.2
     # via
     #   datasets
     #   mlflow
@@ -990,7 +990,7 @@ referencing==0.37.0
     # via
     #   jsonschema
     #   jsonschema-specifications
-regex==2026.11.25
+regex==2026.11.30
     # via
     #   tiktoken
     #   training-hub
