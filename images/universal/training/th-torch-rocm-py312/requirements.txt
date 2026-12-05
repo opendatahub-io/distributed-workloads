@@ -67,7 +67,7 @@ blinker==1.9.0
     # via flask
 botocore==1.43.117
     # via aiobotocore
-cachetools==7.3.4
+cachetools==7.3.5
     # via
     #   mlflow-skinny
     #   mlflow-tracing
@@ -201,7 +201,7 @@ graphql-core==3.2.14
     #   graphql-relay
 graphql-relay==3.2.0
     # via graphene
-grpcio==1.85.4
+grpcio==1.86.0
     # via
     #   -c (workspace)
     #   tensorboard
@@ -349,7 +349,7 @@ multiprocess==0.70.16
     #   training-hub
 namex==0.1.0
     # via keras
-narwhals==2.29.0
+narwhals==2.30.0
     # via scikit-learn
 nest-asyncio==1.6.0
     # via unsloth
@@ -402,22 +402,22 @@ oauthlib==4.0.1
     #   -c (workspace)
     #   kubernetes
     #   requests-oauthlib
-opentelemetry-api==1.45.2
+opentelemetry-api==1.45.3
     # via
     #   fastapi
     #   mlflow-skinny
     #   mlflow-tracing
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
-opentelemetry-proto==1.45.2
+opentelemetry-proto==1.45.3
     # via
     #   mlflow-skinny
     #   mlflow-tracing
-opentelemetry-sdk==1.45.2
+opentelemetry-sdk==1.45.3
     # via
     #   mlflow-skinny
     #   mlflow-tracing
-opentelemetry-semantic-conventions==0.66b2
+opentelemetry-semantic-conventions==0.66b3
     # via opentelemetry-sdk
 opt-einsum==3.4.0
     # via tensorflow-rocm
@@ -446,7 +446,7 @@ packaging==26.4
     #   trl
     #   unsloth-zoo
     #   wheel
-pandas==3.1.1
+pandas==3.1.2
     # via
     #   datasets
     #   mlflow
@@ -569,7 +569,7 @@ pyyaml==6.0.4
     #   training-hub
     #   transformers
     #   unsloth
-regex==2026.11.25
+regex==2026.11.30
     # via
     #   training-hub
     #   transformers
