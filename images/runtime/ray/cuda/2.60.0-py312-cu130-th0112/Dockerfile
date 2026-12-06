@@ -76,7 +76,8 @@ ENV XLA_FLAGS=--xla_gpu_cuda_data_dir=/usr/local/cuda
 RUN pip install --no-cache-dir -U "micropipenv[toml]"
 
 # Pipfile.lock provides ray, training-hub, and their transitive Python deps.
-# torch is NOT in the Pipfile — it comes exclusively from the AIPCC index below.
+# torch is NOT in the Pipfile — it is installed from PyPI below (AIPCC torch
+# links system OpenMPI which UBI9 does not ship).
 COPY Pipfile.lock ./
 RUN micropipenv install && rm -f ./Pipfile.lock
 
@@ -135,47 +136,55 @@ RUN pip install --no-cache-dir --no-deps \
 # vllm 0.31.0 + verl 0.9.0 runtime dependencies.
 # Many deps (aiohttp, fastapi, pydantic, numpy, ray, transformers, etc.) are
 # already installed via Pipfile.lock and are not repeated here.
-RUN pip install --no-cache-dir \
-    --extra-index-url ${AIPCC_INDEX} \
-    anthropic==1.0.0 \
-    blake3 \
-    cachetools \
-    cbor2 \
-    cloudpickle \
-    compressed-tensors==0.17.1 \
-    depyf==0.20.0 \
-    diskcache==5.6.3 \
-    email-validator \
-    "gguf>=0.17.0" \
-    ijson \
-    lark==1.2.2 \
-    "llguidance>=1.3.0" \
-    lm-format-enforcer==0.11.3 \
-    mcp \
-    "mistral-common>=1.8.5" \
-    model-hosting-container-standards==0.1.16 \
-    msgspec \
-    openai \
-    openai-harmony==0.0.8 \
-    outlines-core==0.2.14 \
-    partial-json-parser \
-    "prometheus-fastapi-instrumentator>=7.0.0" \
-    pybase64 \
-    python-json-logger \
-    python-multipart \
-    setproctitle \
-    tiktoken \
-    watchfiles \
-    xgrammar==0.2.3 \
-    codetiming \
-    hydra-core \
-    pybind11 \
-    pylatexenc \
-    tensorboard \
-    "tensordict!=0.9.0,<=0.10.0,>=0.8.0" \
-    torchdata \
-    wandb==0.28.0 \
-    "torch==2.13.0"
+# Retry on hash-mismatch / truncated CDN downloads (seen against AIPCC + PyPI).
+RUN ok=0; \
+    for attempt in 1 2 3 4 5; do \
+      echo "Installing vllm/verl runtime deps (attempt ${attempt}/5)" && \
+      pip install --no-cache-dir --retries 5 --timeout 300 \
+        --extra-index-url ${AIPCC_INDEX} \
+        anthropic==1.0.0 \
+        blake3 \
+        cachetools \
+        cbor2 \
+        cloudpickle \
+        compressed-tensors==0.17.1 \
+        depyf==0.20.0 \
+        diskcache==5.6.3 \
+        email-validator \
+        "gguf>=0.17.0" \
+        ijson \
+        lark==1.2.2 \
+        "llguidance>=1.3.0" \
+        lm-format-enforcer==0.11.3 \
+        mcp \
+        "mistral-common>=1.8.5" \
+        model-hosting-container-standards==0.1.16 \
+        msgspec \
+        openai \
+        openai-harmony==0.0.8 \
+        outlines-core==0.2.14 \
+        partial-json-parser \
+        "prometheus-fastapi-instrumentator>=7.0.0" \
+        pybase64 \
+        python-json-logger \
+        python-multipart \
+        setproctitle \
+        tiktoken \
+        watchfiles \
+        xgrammar==0.2.3 \
+        codetiming \
+        hydra-core \
+        pybind11 \
+        pylatexenc \
+        tensorboard \
+        "tensordict!=0.9.0,<=0.10.0,>=0.8.0" \
+        torchdata \
+        wandb==0.28.0 \
+        "torch==2.13.0" && ok=1 && break; \
+      echo "WARN: runtime deps failed attempt ${attempt}/5; retrying..." && \
+      sleep $((attempt * 10)); \
+    done; \
+    test "${ok}" -eq 1
 
 # flashinfer: declared by vllm 0.31.0+rhaiv.2 (flashinfer-python==0.7.0.post1)
 # but not bundled in the wheel. Not available on the AIPCC index. The PyPI
