@@ -242,6 +242,10 @@ func RunJitCheckpointTrainingHub(t *testing.T, algorithm string, gpus int) {
 	})
 
 	endpoint, _ := support.GetStorageBucketDefaultEndpoint()
+	// AWS_INTERNAL_ENDPOINT overrides the endpoint used by in-cluster pods.
+	if internal, ok := os.LookupEnv("AWS_INTERNAL_ENDPOINT"); ok && internal != "" {
+		endpoint = internal
+	}
 	accessKey, _ := support.GetStorageBucketAccessKeyId()
 	secretKey, _ := support.GetStorageBucketSecretKey()
 	bucket, _ := support.GetStorageBucketName()
