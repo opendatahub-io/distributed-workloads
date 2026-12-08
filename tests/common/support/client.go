@@ -17,7 +17,6 @@ limitations under the License.
 package support
 
 import (
-	trainerclient "github.com/kubeflow/trainer/v2/pkg/client/clientset/versioned"
 	kubeflowclient "github.com/kubeflow/training-operator/pkg/client/clientset/versioned"
 	olmclient "github.com/operator-framework/operator-lifecycle-manager/pkg/api/client/clientset/versioned"
 	rayclient "github.com/ray-project/kuberay/ray-operator/pkg/client/clientset/versioned"
@@ -28,7 +27,6 @@ import (
 	_ "k8s.io/client-go/plugin/pkg/client/auth"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
-	jobsetclient "sigs.k8s.io/jobset/client-go/clientset/versioned"
 	kueueclient "sigs.k8s.io/kueue/client-go/clientset/versioned"
 
 	imagev1 "github.com/openshift/client-go/image/clientset/versioned"
@@ -41,9 +39,7 @@ import (
 
 type Client interface {
 	Core() kubernetes.Interface
-	Trainer() trainerclient.Interface
 	Kubeflow() kubeflowclient.Interface
-	JobSet() jobsetclient.Interface
 	Kueue() kueueclient.Interface
 	KueueOperator() kueueoperatorclient.Interface
 	Machine() machinev1.Interface
@@ -57,9 +53,7 @@ type Client interface {
 
 type testClient struct {
 	core          kubernetes.Interface
-	trainer       trainerclient.Interface
 	kubeflow      kubeflowclient.Interface
-	jobset        jobsetclient.Interface
 	kueue         kueueclient.Interface
 	kueueOperator kueueoperatorclient.Interface
 	machine       machinev1.Interface
@@ -77,16 +71,8 @@ func (t *testClient) Core() kubernetes.Interface {
 	return t.core
 }
 
-func (t *testClient) Trainer() trainerclient.Interface {
-	return t.trainer
-}
-
 func (t *testClient) Kubeflow() kubeflowclient.Interface {
 	return t.kubeflow
-}
-
-func (t *testClient) JobSet() jobsetclient.Interface {
-	return t.jobset
 }
 
 func (t *testClient) Kueue() kueueclient.Interface {
@@ -142,17 +128,7 @@ func newTestClient(cfg *rest.Config) (Client, *rest.Config, error) {
 		return nil, nil, err
 	}
 
-	trainerClient, err := trainerclient.NewForConfig(cfg)
-	if err != nil {
-		return nil, nil, err
-	}
-
 	kubeflowClient, err := kubeflowclient.NewForConfig(cfg)
-	if err != nil {
-		return nil, nil, err
-	}
-
-	jobsetClient, err := jobsetclient.NewForConfig(cfg)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -204,9 +180,7 @@ func newTestClient(cfg *rest.Config) (Client, *rest.Config, error) {
 
 	return &testClient{
 		core:          kubeClient,
-		trainer:       trainerClient,
 		kubeflow:      kubeflowClient,
-		jobset:        jobsetClient,
 		kueue:         kueueClient,
 		kueueOperator: kueueOperatorClient,
 		machine:       machineClient,

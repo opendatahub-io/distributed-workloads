@@ -6,9 +6,7 @@ End-to-end tests for fine-tuning Large Language Models (LLMs) using the [fms-hf-
 
 ```
 tests/fms/
-├── trainer/                        # Trainer Operator v2 (TrainJob) tests
-│   ├── sft_trainjob_test.go        # Single-GPU SFT tests
-│   └── sft_trainjob_gpu_test.go    # Multi-GPU SFT tests
+├── kfto/                           # Training Operator v1 (PyTorchJob) tests
 ├── resources/                      # Training configuration files
 │   ├── config.json                 # Full fine-tuning config
 │   ├── config_lora.json            # LoRA config
@@ -18,18 +16,6 @@ tests/fms/
 ├── support.go                      # Shared utilities (S3, file reading)
 └── README.md                       # This file
 ```
-
-## Test Categories
-
-### Trainer Operator v2 Tests
-
-Located in `trainer/`, these tests use **TrainJob** custom resources:
-
-| Test | Description | GPUs |
-|------|-------------|------|
-| `TestTrainJobWithSFTtrainerFinetuning` | Full SFT fine-tuning | 1 |
-| `TestTrainJobWithSFTtrainerLoRa` | LoRA fine-tuning | 1 |
-| `TestMultiGpuTrainJob*` (GPU tests) | Multi-GPU training | 2-8 |
 
 ## Environment Variables
 
@@ -63,7 +49,7 @@ Located in `trainer/`, these tests use **TrainJob** custom resources:
 ### Prerequisites
 
 1. Access to a Kubernetes/OpenShift cluster with GPU nodes
-2. Training Operator v1 (KFTO) or Trainer Operator v2 installed
+2. Training Operator v1 (KFTO) installed
 3. Kueue installed (for quota tests)
 
 ### Run Single-GPU Tests (Training Operator v1)
@@ -81,18 +67,6 @@ go test -v -timeout 30m ./tests/fms/kfto/... -run "TestPytorchjobWithSFTtrainerL
 go test -v -timeout 30m ./tests/fms/kfto/... -run "TestPytorchjobWithSFTtrainerQLoRa"
 ```
 
-### Run Single-GPU Tests (Trainer Operator v2)
-
-```bash
-export FMS_HF_TUNING_IMAGE=quay.io/modh/fms-hf-tuning:v3.1.1-rc3
-
-# Run all lightweight tests
-go test -v -timeout 30m ./tests/fms/trainer/... -run "TestTrainJobWithSFTtrainerFinetuning"
-
-# Run LoRA test
-go test -v -timeout 30m ./tests/fms/trainer/... -run "TestTrainJobWithSFTtrainerLoRa"
-```
-
 ### Run Multi-GPU Tests
 
 ```bash
@@ -100,9 +74,6 @@ export FMS_HF_TUNING_IMAGE=quay.io/modh/fms-hf-tuning:v3.1.1-rc3
 
 # Run specific multi-GPU test (Training Operator v1)
 go test -v -timeout 60m ./tests/fms/kfto/... -run "TestMultiGpuPytorchjobMetaLlama318b"
-
-# Run specific multi-GPU test (Trainer Operator v2)
-go test -v -timeout 60m ./tests/fms/trainer/... -run "TestMultiGpuTrainJobMetaLlama318b"
 ```
 
 ### Run with S3 Integration
@@ -172,27 +143,6 @@ By default, tests fine-tune `ibm-granite/granite-3b-code-base-2k` from HuggingFa
 └────────────────────────────────────────────────────────────┘
 ```
 
-### Trainer Operator v2
-
-```
-┌────────────────────────────────────────────────────────────┐
-│                    TrainingRuntime                         │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  Template: JobSet with trainer ReplicatedJob        │   │
-│  │  - Init container: copy-dataset                     │   │
-│  │  - Main container: node (fms-hf-tuning)             │   │
-│  │  - Volumes: tmp-volume                              │   │
-│  └─────────────────────────────────────────────────────┘   │
-└────────────────────────────────────────────────────────────┘
-                           ↓
-┌────────────────────────────────────────────────────────────┐
-│                       TrainJob                             │
-│  - RuntimeRef: TrainingRuntime                             │
-│  - Trainer: image, env, resources                          │
-│  - RuntimePatches: volumes, volume mounts                  │
-└────────────────────────────────────────────────────────────┘
-```
-
 ## Supported Models
 
 ### Multi-GPU Tests
@@ -234,8 +184,7 @@ By default, tests fine-tune `ibm-granite/granite-3b-code-base-2k` from HuggingFa
 # Check training pod logs
 oc logs <pod-name> -n <namespace>
 
-# Check TrainJob/PyTorchJob status
-oc get trainjob -n <namespace> -o yaml
+# Check PyTorchJob status
 oc get pytorchjob -n <namespace> -o yaml
 
 # Check Kueue workloads

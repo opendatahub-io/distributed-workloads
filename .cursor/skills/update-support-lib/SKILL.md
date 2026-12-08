@@ -14,12 +14,11 @@ Guide for modifying the shared test support library at `tests/common/support/`.
 | File | Domain |
 |------|--------|
 | `test.go` | Test interface (`With(t)`, `Ctx()`, `Client()`, `NewTestNamespace()`) |
-| `client.go` | Client interface with 13 API accessors (Core, Trainer, Kubeflow, Ray, etc.) |
+| `client.go` | Client interface with 11 API accessors (Core, Kubeflow, Ray, etc.) |
 | `namespace.go` | Namespace creation, cleanup, log/event capture |
 | `environment.go` | Environment variable constants and typed getter functions |
 | `defaults.go` | Hardcoded default image versions and fallback values |
 | `core.go` | Pod, ConfigMap, Secret, PVC helpers |
-| `trainjob.go` | TrainJob getters and condition checkers |
 | `pytorchjob.go` | PyTorchJob getters and condition checkers |
 | `ray.go` | RayJob/RayCluster helpers |
 | `kueue.go` | ResourceFlavor, ClusterQueue, LocalQueue helpers |
@@ -34,9 +33,9 @@ Guide for modifying the shared test support library at `tests/common/support/`.
 Resource getters return a closure for use with `test.Eventually(...)`:
 
 ```go
-func TrainJob(t Test, namespace, name string) func(g gomega.Gomega) *trainerv1alpha1.TrainJob {
-    return func(g gomega.Gomega) *trainerv1alpha1.TrainJob {
-        job, err := t.Client().Trainer().TrainerV1alpha1().TrainJobs(namespace).Get(t.Ctx(), name, metav1.GetOptions{})
+func PyTorchJob(t Test, namespace, name string) func(g gomega.Gomega) *kftov1.PyTorchJob {
+    return func(g gomega.Gomega) *kftov1.PyTorchJob {
+        job, err := t.Client().Kubeflow().KubeflowV1().PyTorchJobs(namespace).Get(t.Ctx(), name, metav1.GetOptions{})
         g.Expect(err).NotTo(gomega.HaveOccurred())
         return job
     }
@@ -211,11 +210,11 @@ func TestMyHelper(t *testing.T) {
 }
 ```
 
-See `core_test.go`, `trainjob_test.go`, `environment_test.go` for more examples.
+See `core_test.go`, `environment_test.go` for more examples.
 
 ## Per-suite extensions
 
-Put helpers in per-suite `support.go` (e.g., `tests/trainer/support.go`) when they:
+Put helpers in per-suite `support.go` (e.g., `tests/kfto/support.go`) when they:
 - Use embedded test resources specific to that suite
 - Reference suite-specific APIs or configurations
 - Would not be useful to other test suites

@@ -1,17 +1,15 @@
 # Architecture
 
-E2E test suite for distributed workloads on Red Hat OpenShift AI (RHOAI), covering Kubeflow Training Operator v1 (KFTO), Kubeflow Trainer v2, and KubeRay.
+E2E test suite for distributed workloads on Red Hat OpenShift AI (RHOAI), covering Kubeflow Training Operator v1 (KFTO) and KubeRay, plus Trainer v2 benchmarks. Trainer v2 e2e tests live in the [Trainer repository](https://github.com/kubeflow/trainer).
 
 ## Test suites
 
 ```text
 tests/
 ├── kfto/           KFTO v1 — PyTorchJob-based distributed training
-├── trainer/        Kubeflow Trainer v2 — TrainJob / JobSet-based training
 ├── odh/            KubeRay — Ray cluster and RayJob-based training
 ├── fms/            Foundation model fine-tuning (fms-hf-tuning)
-│   ├── kfto/         via KFTO PyTorchJob
-│   └── trainer/      via Trainer v2 TrainJob
+│   └── kfto/         via KFTO PyTorchJob
 └── common/         Shared test infrastructure
     └── support/      Client abstractions, resource helpers, test lifecycle
 ```
@@ -20,23 +18,18 @@ tests/
 
 Tests PyTorchJob-based distributed training using the legacy Kubeflow Training Operator. Covers MNIST training (single/multi-node, single/multi-GPU), LLM supervised fine-tuning (SFT), Kueue integration, SDK usage, and upgrade scenarios.
 
-### trainer — Kubeflow Trainer v2
-
-Tests TrainJob-based distributed training using the modern Kubeflow Trainer v2. Covers PyTorch DDP (Fashion MNIST, multi-node/multi-GPU), MPI jobs (OpenMPI), Kueue integration, TrainingRuntime/ClusterTrainingRuntime, Kubeflow SDK, and upgrade scenarios. This is the primary and most actively developed test suite.
-
 ### odh — KubeRay
 
 Tests Ray-based distributed training via RayCluster and RayJob. Covers MNIST training, Ray Tune hyperparameter optimization, and LLM fine-tuning with DeepSpeed.
 
 ### fms — Foundation model fine-tuning
 
-Tests the fms-hf-tuning container image for LLM fine-tuning (SFT, LoRA, QLoRA) through two parallel orchestration paths: KFTO PyTorchJob (`fms/kfto/`) and Trainer v2 TrainJob (`fms/trainer/`). Both paths test the same training workload with different orchestration, validating that fms-hf-tuning works correctly under each framework. Includes S3 data staging via batch jobs.
+Tests the fms-hf-tuning container image for LLM fine-tuning (SFT, LoRA, QLoRA) via KFTO PyTorchJob (`fms/kfto/`). Includes S3 data staging via batch jobs.
 
 ## Suite relationships
 
-- **kfto** is the legacy operator; **trainer** is its modern replacement. Both test PyTorch distributed training but via different CRDs (PyTorchJob vs TrainJob).
-- **fms** tests the same fms-hf-tuning workload via both kfto and trainer, ensuring parity across orchestration frameworks.
-- **odh** covers Ray-based parallelism, complementing the PyTorch-based kfto and trainer suites.
+- **kfto** is the legacy operator; Trainer v2 is its modern replacement, whose e2e tests live in the Trainer repository.
+- **odh** covers Ray-based parallelism, complementing the PyTorch-based kfto suite.
 
 ## Shared support library
 
@@ -52,10 +45,8 @@ Tests the fms-hf-tuning container image for LLM fine-tuning (SFT, LoRA, QLoRA) t
 - **`client.go`** — `Client` interface: lazy-initialized accessor for multiple Kubernetes API clients:
   - Core Kubernetes, Dynamic, Storage
   - Kubeflow Training Operator (`kubeflowclient`)
-  - Kubeflow Trainer v2 (`trainerclient`)
   - KubeRay (`rayclient`)
   - Kueue (`kueueclient`), Kueue Operator
-  - JobSet (`jobsetclient`)
   - OpenShift Machine API, Routes, ImageStreams
   - OLM (Operator Lifecycle Manager)
 
@@ -66,10 +57,8 @@ Each distributed workload API has a dedicated helper file with getters, conditio
 | File | API |
 |------|-----|
 | `pytorchjob.go` | PyTorchJob (Running, Succeeded, Failed, Suspended) |
-| `trainjob.go` | TrainJob (Complete, Failed, Suspended) |
 | `ray.go` | RayJob, RayCluster (status, logs) |
 | `kueue.go` | ResourceFlavor, ClusterQueue, LocalQueue, workload admission |
-| `jobset.go` | JobSet resources |
 
 ### Other shared utilities
 
