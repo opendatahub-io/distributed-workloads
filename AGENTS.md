@@ -1,6 +1,6 @@
 # distributed-workloads
 
-E2E test suite for distributed workloads on RHOAI covering KFTO v1, Trainer v2, and KubeRay, plus training examples and runtime/test images. Built with Go, Python, Kubernetes, Ray, PyTorch.
+E2E test suite for distributed workloads on RHOAI covering KFTO v1 and KubeRay, plus Trainer v2 benchmarks, training examples and runtime/test images. Built with Go, Python, Kubernetes, Ray, PyTorch. Trainer v2 e2e tests live in the Trainer repository.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full repository structure including test suites, images, benchmarks, and examples.
 
@@ -15,13 +15,11 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full repository structure includi
 - `tests/kfto/` - KFTO v1 (PyTorchJob) tests
 - `tests/fms/` - fms-hf-tuning GPU fine-tuning tests
 - `tests/odh/` - ODH integration tests (Ray, notebooks)
-- `tests/trainer/` - Kubeflow Trainer v2 tests
 - `tests/common/support/` - Shared test infrastructure (clients, helpers for Ray, PyTorchJob, Kueue, etc.)
 
 ## Key Paths
 
 - `images/universal/training/` - Key training runtime images
-- `tests/trainer/` - Main test suite location
 
 ## Running Tests
 
@@ -31,7 +29,7 @@ go test -run <TestName> -v -timeout 60m ./tests/<suite>/
 
 Example:
 ```bash
-go test -run TestRhaiS3FsdpSharedStateCheckpointingCuda -v -timeout 60m ./tests/trainer/
+go test -run TestMnistRayCudaGpu -v -timeout 60m ./tests/odh/
 ```
 
 ## Prerequisites

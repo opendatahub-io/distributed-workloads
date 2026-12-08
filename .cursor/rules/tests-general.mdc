@@ -14,7 +14,7 @@ Every test must use its own namespace via `test.NewTestNamespace()`. Never use f
 
 All Kubernetes resources must use `GenerateName` instead of `Name`:
 ```go
-ObjectMeta: metav1.ObjectMeta{GenerateName: "test-trainjob-"}
+ObjectMeta: metav1.ObjectMeta{GenerateName: "test-pytorchjob-"}
 ```
 
 ## Cleanup
@@ -23,4 +23,4 @@ Namespace-scoped resources are cleaned up automatically. Cluster-scoped resource
 
 ## Import boundaries
 
-Test suites (`tests/kfto/`, `tests/trainer/`, `tests/fms/`, `tests/odh/`) must not import from each other. Shared code belongs in `tests/common/support/`. This boundary is enforced by depguard in `.golangci.yml`.
+Test suites (`tests/kfto/`, `tests/fms/`, `tests/odh/`) must not import from each other. Shared code belongs in `tests/common/support/`. This boundary is enforced by depguard in `.golangci.yml`.
