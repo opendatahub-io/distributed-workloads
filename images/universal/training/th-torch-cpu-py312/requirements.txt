@@ -72,7 +72,7 @@ botocore==1.43.117
     #   aiobotocore
     #   boto3
     #   s3transfer
-cachetools==7.3.4
+cachetools==7.3.6
     # via
     #   mlflow-skinny
     #   mlflow-tracing
@@ -117,7 +117,7 @@ cryptography==50.0.2
     #   pdfminer-six
 cycler==0.12.1
     # via matplotlib
-databricks-sdk==0.171.0
+databricks-sdk==0.172.0
     # via
     #   mlflow-skinny
     #   mlflow-tracing
@@ -144,13 +144,13 @@ docker==7.2.0
     # via mlflow
 einops==0.8.2
     # via th-torch-cpu-universal-image (pyproject.toml)
-fastapi==0.165.0
+fastapi==0.165.1
     # via mlflow-skinny
 fastuuid==0.14.0
     # via litellm
 fickling==0.1.13
     # via polyfile-weave
-filelock==4.3.2
+filelock==4.3.3
     # via
     #   -c (workspace)
     #   datasets
@@ -185,7 +185,7 @@ gitpython==3.2.1
     # via
     #   -c (workspace)
     #   mlflow-skinny
-google-auth==2.63.1
+google-auth==2.63.3
     # via
     #   databricks-sdk
     #   kubernetes
@@ -208,13 +208,13 @@ graphql-relay==3.2.0
     # via graphene
 graphviz==0.21
     # via polyfile-weave
-grpcio==1.85.4
+grpcio==1.86.0
     # via
     #   -c (workspace)
     #   grpcio-status
     #   pyspark-connect
     #   tensorboard
-grpcio-status==1.85.4
+grpcio-status==1.86.0
     # via pyspark-connect
 gunicorn==26.2.0 ; sys_platform != 'win32'
     # via mlflow
@@ -243,7 +243,7 @@ huggingface-hub==1.33.0
     #   timm
     #   tokenizers
     #   transformers
-idna==3.20
+idna==3.21
     # via
     #   anyio
     #   httpx
@@ -350,7 +350,7 @@ multiprocess==0.70.16
     # via
     #   datasets
     #   training-hub
-narwhals==2.29.0
+narwhals==2.30.0
     # via scikit-learn
 nest-asyncio==1.6.0
     # via openpipe-art
@@ -403,7 +403,7 @@ openai==2.54.0
     #   openpipe-art
 openpipe-art==0.5.18
     # via th-torch-cpu-universal-image (pyproject.toml)
-opentelemetry-api==1.45.2
+opentelemetry-api==1.46.1
     # via
     #   fastapi
     #   mlflow-skinny
@@ -413,28 +413,28 @@ opentelemetry-api==1.45.2
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
     #   weave
-opentelemetry-exporter-http-transport==0.66b2
+opentelemetry-exporter-http-transport==0.67b1
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-common==0.66b2
+opentelemetry-exporter-otlp-common==0.67b1
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-proto-common==1.45.2
+opentelemetry-exporter-otlp-proto-common==1.46.1
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-proto-http==1.45.2
+opentelemetry-exporter-otlp-proto-http==1.46.1
     # via weave
-opentelemetry-proto==1.45.2
+opentelemetry-proto==1.46.1
     # via
     #   mlflow-skinny
     #   mlflow-tracing
     #   opentelemetry-exporter-otlp-proto-common
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-sdk==1.45.2
+opentelemetry-sdk==1.46.1
     # via
     #   mlflow-skinny
     #   mlflow-tracing
     #   opentelemetry-exporter-otlp-common
     #   opentelemetry-exporter-otlp-proto-http
     #   weave
-opentelemetry-semantic-conventions==0.66b2
+opentelemetry-semantic-conventions==0.67b1
     # via opentelemetry-sdk
 packaging==26.4
     # via
@@ -454,7 +454,7 @@ packaging==26.4
     #   trl
     #   weave
     #   wheel
-pandas==3.1.1
+pandas==3.1.2
     # via
     #   datasets
     #   mlflow
@@ -542,7 +542,7 @@ pydantic==2.13.4
     #   weave
 pydantic-core==2.46.4
     # via pydantic
-pydantic-settings==2.16.3
+pydantic-settings==2.16.4
     # via litellm
 pygments==2.21.0
     # via
@@ -590,7 +590,7 @@ referencing==0.37.0
     # via
     #   jsonschema
     #   jsonschema-specifications
-regex==2026.11.25
+regex==2026.12.2
     # via
     #   tiktoken
     #   training-hub
@@ -652,7 +652,7 @@ sentry-sdk==2.77.0
     # via weave
 setproctitle==1.3.8
     # via openpipe-art
-setuptools==81.0.0
+setuptools==84.2.1
     # via
     #   tensorboard
     #   torch
@@ -673,7 +673,7 @@ sniffio==1.3.1
     #   weave
 sortedcontainers==2.4.0
     # via intervaltree
-sqlalchemy==2.1.9
+sqlalchemy==2.1.10
     # via
     #   alembic
     #   mlflow
@@ -798,7 +798,7 @@ urllib3==2.8.0
     #   training-hub
 uvicorn==0.55.0
     # via mlflow-skinny
-wcwidth==0.9.5
+wcwidth==0.9.6
     # via prettytable
 weave==0.54.1
     # via openpipe-art
@@ -828,5 +828,5 @@ yarl==1.25.1
     #   gql
 zipp==4.1.2
     # via importlib-metadata
-zstandard==0.25.0
+zstandard==0.26.0
     # via pyspark-connect
