@@ -67,7 +67,7 @@ blinker==1.9.0
     # via flask
 botocore==1.43.117
     # via aiobotocore
-cachetools==7.3.4
+cachetools==7.3.6
     # via
     #   mlflow-skinny
     #   mlflow-tracing
@@ -143,9 +143,9 @@ einops==0.8.2
     #   unsloth-zoo
 email-validator==2.4.0
     # via pydantic
-fastapi==0.165.0
+fastapi==0.165.2
     # via mlflow-skinny
-filelock==4.3.2
+filelock==4.3.3
     # via
     #   -c (workspace)
     #   datasets
@@ -186,7 +186,7 @@ gitpython==3.2.1
     # via
     #   -c (workspace)
     #   mlflow-skinny
-google-auth==2.63.1
+google-auth==2.63.3
     # via
     #   databricks-sdk
     #   kubernetes
@@ -201,7 +201,7 @@ graphql-core==3.2.14
     #   graphql-relay
 graphql-relay==3.2.0
     # via graphene
-grpcio==1.85.4
+grpcio==1.86.0
     # via
     #   -c (workspace)
     #   tensorboard
@@ -243,7 +243,7 @@ huggingface-hub==1.33.0
     #   unsloth-zoo
 id==1.6.1
     # via sigstore
-idna==3.20
+idna==3.21
     # via
     #   anyio
     #   email-validator
@@ -272,7 +272,7 @@ jmespath==1.1.0
     #   botocore
 joblib==1.6.0
     # via scikit-learn
-keras==3.15.1
+keras==3.16.0
     # via tensorflow-rocm
 kernels==0.16.1
     # via th-torch-rocm-universal-image (pyproject.toml)
@@ -349,7 +349,7 @@ multiprocess==0.70.16
     #   training-hub
 namex==0.1.0
     # via keras
-narwhals==2.29.0
+narwhals==2.30.0
     # via scikit-learn
 nest-asyncio==1.6.0
     # via unsloth
@@ -402,22 +402,22 @@ oauthlib==4.0.1
     #   -c (workspace)
     #   kubernetes
     #   requests-oauthlib
-opentelemetry-api==1.45.2
+opentelemetry-api==1.46.1
     # via
     #   fastapi
     #   mlflow-skinny
     #   mlflow-tracing
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
-opentelemetry-proto==1.45.2
+opentelemetry-proto==1.46.1
     # via
     #   mlflow-skinny
     #   mlflow-tracing
-opentelemetry-sdk==1.45.2
+opentelemetry-sdk==1.46.1
     # via
     #   mlflow-skinny
     #   mlflow-tracing
-opentelemetry-semantic-conventions==0.66b2
+opentelemetry-semantic-conventions==0.67b1
     # via opentelemetry-sdk
 opt-einsum==3.4.0
     # via tensorflow-rocm
@@ -446,7 +446,7 @@ packaging==26.4
     #   trl
     #   unsloth-zoo
     #   wheel
-pandas==3.1.1
+pandas==3.1.2
     # via
     #   datasets
     #   mlflow
@@ -569,7 +569,7 @@ pyyaml==6.0.4
     #   training-hub
     #   transformers
     #   unsloth
-regex==2026.11.25
+regex==2026.12.2
     # via
     #   training-hub
     #   transformers
@@ -657,7 +657,7 @@ skops==0.16.0
     # via mlflow
 smmap==5.0.3
     # via gitdb
-sqlalchemy==2.1.9
+sqlalchemy==2.1.10
     # via
     #   alembic
     #   mlflow
@@ -811,7 +811,7 @@ urllib3==2.8.0
     #   tuf
 uvicorn==0.55.0
     # via mlflow-skinny
-wcwidth==0.9.5
+wcwidth==0.9.6
     # via prettytable
 websocket-client==1.9.2
     # via kubernetes
