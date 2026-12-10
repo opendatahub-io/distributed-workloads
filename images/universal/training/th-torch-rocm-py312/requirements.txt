@@ -684,7 +684,7 @@ tensorboard-data-server==0.7.2
     # via tensorboard
 tensorflow-rocm==2.21.0
     # via th-torch-rocm-universal-image (pyproject.toml)
-termcolor==3.3.0
+termcolor==3.4.0
     # via tensorflow-rocm
 threadpoolctl==3.8.0
     # via scikit-learn
