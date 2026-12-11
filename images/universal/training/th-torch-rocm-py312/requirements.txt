@@ -569,7 +569,7 @@ pyyaml==6.0.4
     #   training-hub
     #   transformers
     #   unsloth
-regex==2026.12.2
+regex==2026.12.6
     # via
     #   training-hub
     #   transformers
@@ -684,7 +684,7 @@ tensorboard-data-server==0.7.2
     # via tensorboard
 tensorflow-rocm==2.21.0
     # via th-torch-rocm-universal-image (pyproject.toml)
-termcolor==3.3.0
+termcolor==3.4.0
     # via tensorflow-rocm
 threadpoolctl==3.8.0
     # via scikit-learn
@@ -750,7 +750,7 @@ trl==1.13.0
     #   unsloth-zoo
 tuf==7.0.1
     # via sigstore
-typeguard==4.6.1
+typeguard==4.7.0
     # via tyro
 typer==0.27.2
     # via

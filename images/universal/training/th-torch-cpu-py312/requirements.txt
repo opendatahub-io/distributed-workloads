@@ -144,7 +144,7 @@ docker==7.2.0
     # via mlflow
 einops==0.8.2
     # via th-torch-cpu-universal-image (pyproject.toml)
-fastapi==0.165.1
+fastapi==0.165.2
     # via mlflow-skinny
 fastuuid==0.14.0
     # via litellm
@@ -590,7 +590,7 @@ referencing==0.37.0
     # via
     #   jsonschema
     #   jsonschema-specifications
-regex==2026.12.2
+regex==2026.12.6
     # via
     #   tiktoken
     #   training-hub
