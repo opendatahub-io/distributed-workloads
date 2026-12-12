@@ -17,7 +17,12 @@ limitations under the License.
 package support
 
 import (
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/onsi/gomega"
 
@@ -25,8 +30,34 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	fakecore "k8s.io/client-go/kubernetes/fake"
+	"k8s.io/client-go/rest"
 	k8stesting "k8s.io/client-go/testing"
 )
+
+func TestPollPodLogsForStatusRetriesLogErrors(t *testing.T) {
+	for _, status := range []string{"SUCCESS", "FAILURE"} {
+		t.Run(status, func(t *testing.T) {
+			var requests atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				if requests.Add(1) == 1 {
+					http.Error(w, "temporary log error", http.StatusInternalServerError)
+					return
+				}
+				_, _ = io.WriteString(w, "NOTEBOOK_STATUS: "+status)
+			}))
+			defer server.Close()
+
+			test := WithConfig(t, &rest.Config{Host: server.URL})
+			err := PollPodLogsForStatus(test, "test-namespace", "test-pod", "notebook", 5*time.Second)
+			if status == "FAILURE" {
+				test.Expect(err).To(gomega.MatchError("pod execution failed"))
+			} else {
+				test.Expect(err).NotTo(gomega.HaveOccurred())
+			}
+			test.Expect(requests.Load()).To(gomega.BeNumerically(">=", 2))
+		})
+	}
+}
 
 func TestCreatePod(t *testing.T) {
 	test := NewTest(t)
