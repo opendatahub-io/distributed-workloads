@@ -118,7 +118,10 @@ RUN pip install --no-cache-dir --no-deps \
 # lora_grpo: tied-embedding bucketed weight transfer (verl issue #8014)
 # and the LoRA weight sync sending PEFT-named tensors that vLLM's add_lora
 # maps to zero layers (peft 0.21.x regression).
-RUN pip install --no-cache-dir --no-deps "verl @ git+https://github.com/verl-project/verl.git@d577845e4e5c" && \
+# Install from the GitHub archive tarball (not git+) so the build does not
+# require a git client or VCS protocol support in the hermetic/buildah path.
+RUN pip install --no-cache-dir --no-deps \
+    "verl @ https://github.com/verl-project/verl/archive/d577845e4e5c55bf8cebb57928e01552b271440c.tar.gz" && \
     pip install --no-cache-dir --no-deps TransferQueue==0.1.10
 
 # trl 1.13 removed AutoModelForCausalLMWithValueHead, which verl's

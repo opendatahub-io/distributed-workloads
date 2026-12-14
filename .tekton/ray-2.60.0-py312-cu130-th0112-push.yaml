@@ -97,6 +97,18 @@ spec:
         memory: 6Gi
       limits:
         memory: 6Gi
+  # th0112 images are ~10Gi; the default rpm-signature-scan footprint OOMs.
+  # 1Gi (see #1167) still fails on this variant — keep headroom for the scan.
+  - pipelineTaskName: rpms-signature-scan
+    stepSpecs:
+    - name: rpms-signature-scan
+      computeResources:
+        requests:
+          cpu: "1"
+          memory: "8Gi"
+        limits:
+          cpu: "2"
+          memory: "8Gi"
   taskRunTemplate:
     serviceAccountName: build-pipeline-ray-cuda
   workspaces:
