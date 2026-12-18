@@ -50,6 +50,7 @@ anyio==4.16.0
     #   fastapi
     #   gql
     #   httpx
+    #   litellm
     #   mlflow-skinny
     #   openai
     #   starlette
@@ -82,6 +83,7 @@ certifi==2026.11.20
     #   databricks-sdk
     #   httpcore
     #   httpx
+    #   litellm
     #   requests
     #   sentry-sdk
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
@@ -144,7 +146,7 @@ einops==0.8.2
     # via th-torch-cpu-universal-image (pyproject.toml)
 fastapi==0.168.0
     # via mlflow-skinny
-fastuuid==0.14.0
+fastuuid==0.14.0 ; python_full_version < '3.15'
     # via litellm
 fickling==0.1.13
     # via polyfile-weave
@@ -153,6 +155,7 @@ filelock==4.5.3
     #   -c (workspace)
     #   datasets
     #   huggingface-hub
+    #   litellm
     #   polyfile-weave
     #   torch
     #   training-hub
@@ -211,8 +214,12 @@ h11==0.16.0
     # via
     #   httpcore
     #   uvicorn
+h2==4.4.1
+    # via httpx
 hf-xet==1.8.2 ; platform_machine == 'AMD64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
     # via huggingface-hub
+hpack==4.2.0
+    # via h2
 httpcore==1.0.9
     # via httpx
 httpx==0.29.0
@@ -227,11 +234,14 @@ huggingface-hub==1.33.0
     # via
     #   accelerate
     #   datasets
+    #   litellm
     #   peft
     #   timm
     #   tokenizers
     #   transformers
     #   trl
+hyperframe==6.1.0
+    # via h2
 idna==3.22
     # via
     #   anyio
@@ -279,7 +289,7 @@ kaitaistruct==0.11
     # via polyfile-weave
 kiwisolver==1.5.1
     # via matplotlib
-litellm==1.102.2
+litellm==1.113.0
     # via
     #   -c (workspace)
     #   --override (workspace)
@@ -416,6 +426,7 @@ packaging==26.4
     #   datasets
     #   huggingface-hub
     #   instructlab-training
+    #   litellm
     #   matplotlib
     #   mlflow-skinny
     #   mlflow-tracing
@@ -541,6 +552,7 @@ pyyaml==6.0.4
     #   datasets
     #   huggingface-hub
     #   instructlab-training
+    #   litellm
     #   mlflow-skinny
     #   peft
     #   polyfile-weave
@@ -656,7 +668,7 @@ tensorboard-data-server==0.7.2 ; platform_machine != 'ppc64le' and platform_mach
     #   tensorboard
 threadpoolctl==3.8.0
     # via scikit-learn
-tiktoken==0.14.0
+tiktoken==0.14.0 ; python_full_version < '3.14'
     # via litellm
 timm==1.0.32
     # via training-hub
@@ -719,6 +731,7 @@ typing-extensions==4.16.0
     #   graphene
     #   grpcio
     #   huggingface-hub
+    #   litellm
     #   mlflow-skinny
     #   model-registry
     #   openai

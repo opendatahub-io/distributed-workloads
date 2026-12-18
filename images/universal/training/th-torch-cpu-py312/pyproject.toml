@@ -87,7 +87,7 @@ environments = [
 index-strategy = "unsafe-best-match"
 index-url = "https://packages.redhat.com/api/pypi/public-rhai/cpu-torch2.13-el9.8/simple/"
 override-dependencies = [
-    "litellm==1.102.2",
+    "litellm==1.113.0",
     "numpy==2.4.6",
     # AIPCC has no data-server wheels for these architectures. TensorBoard
     # falls back to its Python loader when the optional server is absent.
@@ -100,7 +100,7 @@ constraint-dependencies = [
     "certifi>=2026.10.19",
     "gitpython>=3.2.1",
     "pillow>=13.0.0",
-    "litellm>=1.101.0",
+    "litellm>=1.113.0",
     "markdown>=3.11.3",
     "pyasn1>=0.6.5",
     "sqlparse>=0.6.0",
