@@ -50,7 +50,7 @@ annotated-doc==0.0.7
     #   typer
 annotated-types==0.8.0
     # via pydantic
-anthropic==2.17.0
+anthropic==2.20.0
     # via vllm
 anyio==4.16.0
     # via
@@ -92,7 +92,7 @@ bitsandbytes==0.50.2
     #   instructlab-training
     #   training-hub
     #   unsloth
-blake3==1.0.11
+blake3==1.0.12
     # via vllm
 blinker==1.9.0
     # via flask
@@ -191,7 +191,7 @@ cut-cross-entropy==25.1.1
     # via unsloth-zoo
 cycler==0.12.1
     # via matplotlib
-databricks-sdk==0.172.0
+databricks-sdk==0.176.0
     # via
     #   mlflow-skinny
     #   mlflow-tracing
@@ -256,7 +256,7 @@ fastapi==0.136.3
     #   vllm
 fastapi-cli==0.0.34
     # via fastapi
-fastapi-cloud-cli==0.29.0
+fastapi-cloud-cli==0.29.2
     # via fastapi-cli
 fastar==0.12.0
     # via
@@ -268,7 +268,7 @@ fastuuid==0.14.0
     # via litellm
 fickling==0.1.13
     # via polyfile-weave
-filelock==4.3.3
+filelock==4.5.3
     # via
     #   -c (workspace)
     #   datasets
@@ -313,7 +313,7 @@ gitpython==3.2.1
     # via
     #   -c (workspace)
     #   mlflow-skinny
-google-auth==2.63.3
+google-auth==2.63.5
     # via
     #   databricks-sdk
     #   kubernetes
@@ -354,13 +354,13 @@ h11==0.16.0
     #   uvicorn
 hf-transfer==0.1.9
     # via unsloth-zoo
-hf-xet==1.8.0
+hf-xet==1.8.2
     # via huggingface-hub
 hjson==3.1.0
     # via deepspeed
 httpcore==1.0.9
     # via httpx
-httpcore2==2.18.0
+httpcore2==2.18.1
     # via httpx2
 httptools==0.9.0
     # via uvicorn
@@ -374,11 +374,11 @@ httpx==0.29.0
     #   litellm
     #   model-hosting-container-standards
     #   openai
-httpx2==2.18.0
+httpx2==2.18.1
     # via
     #   anthropic
     #   mcp
-huey==3.5.4
+huey==3.5.5
     # via mlflow
 huggingface-hub==1.33.0
     # via
@@ -396,7 +396,7 @@ humming-kernels==0.1.16
     # via vllm
 id==1.6.1
     # via sigstore
-idna==3.21
+idna==3.22
     # via
     #   anyio
     #   email-validator
@@ -541,7 +541,7 @@ mlflow-skinny==3.17.2
     # via mlflow
 mlflow-tracing==3.17.2
     # via mlflow
-model-hosting-container-standards==0.1.16
+model-hosting-container-standards==0.1.17
     # via vllm
 model-registry==0.3.14
     # via th-torch-cuda-universal-image (pyproject.toml)
@@ -566,7 +566,7 @@ multiprocess==0.70.16
     # via
     #   datasets
     #   training-hub
-narwhals==2.30.0
+narwhals==2.31.0
     # via scikit-learn
 nccl-extensions==0.2.0
     # via flashinfer-python
@@ -668,7 +668,7 @@ nvidia-cutlass-dsl-libs-cu12==4.7.1
     # via nvidia-cutlass-dsl
 nvidia-cutlass-dsl-libs-cu13==4.7.1
     # via nvidia-cutlass-dsl
-nvidia-ml-py==13.615.71
+nvidia-ml-py==13.620.70
     # via flashinfer-python
 nvtx==0.2.15
     # via vllm
@@ -803,9 +803,9 @@ pillow==13.0.0
     #   torchvision
     #   unsloth-zoo
     #   vllm
-pip==26.3
+pip==26.3.1
     # via th-torch-cuda-universal-image (pyproject.toml)
-platformdirs==4.14.9
+platformdirs==4.15.0
     # via sigstore
 pluggy==1.7.0
     # via pytest
@@ -819,7 +819,7 @@ prometheus-client==0.26.0
     # via
     #   prometheus-fastapi-instrumentator
     #   vllm
-prometheus-fastapi-instrumentator==8.1.0
+prometheus-fastapi-instrumentator==8.1.1
     # via vllm
 propcache==0.5.4
     # via
@@ -870,7 +870,7 @@ pyasn1==0.6.5
     #   pyasn1-modules
 pyasn1-modules==0.4.2
     # via google-auth
-pybase64==1.5.2
+pybase64==1.5.3
     # via vllm
 pycountry==26.2.16
     # via pydantic-extra-types
@@ -990,7 +990,7 @@ referencing==0.37.0
     # via
     #   jsonschema
     #   jsonschema-specifications
-regex==2026.12.2
+regex==2026.12.10
     # via
     #   tiktoken
     #   training-hub
@@ -1058,7 +1058,7 @@ safetensors==0.8.0
     #   timm
     #   transformers
     #   vllm
-scikit-learn==1.9.1
+scikit-learn==1.10.0
     # via
     #   mlflow
     #   skops
@@ -1076,7 +1076,7 @@ sentencepiece==0.2.2
     #   th-torch-cuda-universal-image (pyproject.toml)
     #   unsloth-zoo
     #   vllm
-sentry-sdk==2.77.0
+sentry-sdk==2.78.0
     # via
     #   fastapi-cloud-cli
     #   weave
@@ -1124,7 +1124,7 @@ sqlparse==0.6.1
     # via
     #   -c (workspace)
     #   mlflow-skinny
-sse-starlette==3.7.1
+sse-starlette==3.8.0
     # via mcp
 starlette==1.10.0
     # via
@@ -1170,7 +1170,7 @@ tilelang==0.1.12
     #   --override (workspace)
     #   mamba-ssm
     #   vllm
-timm==1.0.31
+timm==1.0.32
     # via training-hub
 tokenizers==0.23.2
     # via
@@ -1273,7 +1273,7 @@ truststore==0.10.5
     #   httpx2
 tuf==7.0.1
     # via sigstore
-typeguard==4.6.1
+typeguard==4.7.0
     # via tyro
 typer==0.29.3
     # via
@@ -1358,14 +1358,14 @@ urllib3==2.8.0
     #   sigstore
     #   training-hub
     #   tuf
-uvicorn==0.55.0
+uvicorn==0.57.0
     # via
     #   fastapi
     #   fastapi-cli
     #   fastapi-cloud-cli
     #   mcp
     #   mlflow-skinny
-uvloop==0.23.0
+uvloop==0.24.0
     # via uvicorn
 vllm==0.31.0+rhaiv.2
     # via th-torch-cuda-universal-image (pyproject.toml)
