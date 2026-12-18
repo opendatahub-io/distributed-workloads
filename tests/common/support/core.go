@@ -176,8 +176,8 @@ func PollPodLogsForStatus(test Test, namespace, podName, containerName string, t
 	})
 
 	sawFailure := false
-	test.Eventually(func() bool {
-		logs := getLogs(test)
+	test.Eventually(func(g gomega.Gomega) bool {
+		logs := getLogs(g)
 		switch {
 		case strings.Contains(logs, "NOTEBOOK_STATUS: SUCCESS"):
 			return true
