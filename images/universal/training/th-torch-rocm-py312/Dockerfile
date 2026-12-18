@@ -1,4 +1,4 @@
-# ROCm Universal Image Dockerfile
+# ROCm Training Runtime Image Dockerfile
 #
 # FIPS-friendly Features:
 # - Build tools are isolated in intermediate stage
@@ -12,7 +12,11 @@
 ################################################################################
 # Build Arguments
 ################################################################################
-ARG BASE_IMAGE=quay.io/opendatahub/odh-workbench-jupyter-minimal-rocm-py312-ubi9:3.6-v1.50
+# Midstream base image from opendatahub-io/base-containers, pinned by
+# date-based tag + digest. The base's pip.conf defaults to public PyPI +
+# PyTorch ROCm wheels; the --index-url line in requirements.txt redirects
+# pip to the AIPCC content channel for this image's pinned dependencies.
+ARG BASE_IMAGE=quay.io/opendatahub/odh-midstream-rocm-base-7-14:1.20261215.0@sha256:110fc911705d0ccf6e9110a2e7fb05f560a799b43853d96a10fa8143545d524d
 ARG PYTHON_VERSION=3.12
 ARG DOWNSTREAM=false
 
@@ -31,9 +35,14 @@ COPY --chown=1001:0 pyproject.toml requirements.txt ./
 USER 1001
 WORKDIR /opt/app-root/src
 
-# Install dependencies from AIPCC prod index
-RUN pip install --no-cache-dir --no-deps \
-    --index-url=https://console.redhat.com/api/pypi/public-rhai/rhoai/3.6/rocm7.14-ubi9/simple/ \
+# Install pinned dependencies. The midstream base's pip.conf points at
+# public PyPI; the --index-url line in requirements.txt overrides it to
+# pull from the AIPCC content channel.
+# PIP_CONFIG_FILE=/dev/null suppresses the base image's pip.conf, which
+# adds public PyPI / PyTorch wheel indexes as extra-index-url. Without this,
+# pip could resolve packages from those indexes instead of the AIPCC channel.
+RUN PIP_CONFIG_FILE=/dev/null pip install --no-cache-dir --no-deps \
+    --index-url=https://packages.redhat.com/api/pypi/public-rhai/rocm7.14-torch2.12-el9.8/simple/ \
     -r /tmp/deps/requirements.txt
 
 # Fix permissions for OpenShift
@@ -48,13 +57,18 @@ RUN rm -rf /tmp/deps
 ################################################################################
 # Final Stage - FIPS-friendly Runtime
 ################################################################################
+# Copy native libraries from the AIPCC base that the channel wheels link
+# against but c9s repos do not provide: thrift and re2 (pyarrow), libhdf5
+# (h5py), and libjemalloc (the RHELAI-2417 pyarrow TLS workaround above).
+FROM quay.io/aipcc/base-images/rocm7.14-torch2.12-el9.8:rocm7.14-torch2.12-1797306650@sha256:2bd6cd75af7be67cbf646a3374e230050f65f1e905430e393e97cdc76fcd0d79 AS thrift-source
+
 FROM ${BASE_IMAGE} AS final
 
 LABEL name="th-torch-rocm-py312" \
-      summary="ROCm 7.14 Python 3.12 Training Hub 11 PyTorch 2.12.0 image on UBI9" \
-      description="Universal ROCm image combining Jupyter workbench and runtime ML stack on UBI9" \
-      io.k8s.display-name="ROCm Python 3.12 Universal Training Image" \
-      io.k8s.description="Universal ROCm training image: Jupyter workbench by default; runtime when command provided."
+      summary="ROCm 7.14 Python 3.12 Training Hub 12 PyTorch 2.12.0 image on UBI9" \
+      description="ROCm training image - runtime ML stack on UBI9" \
+      io.k8s.display-name="ROCm Python 3.12 Training Runtime Image" \
+      io.k8s.description="ROCm training image: runtime by default."
 
 USER 0
 WORKDIR /opt/app-root/src
@@ -72,29 +86,57 @@ ARG DOWNSTREAM
 ENV ROCM_HOME=/opt/rocm/core \
     HIP_PATH=/opt/rocm/core \
     PATH=/opt/rocm/core/bin:/opt/rocm/core/hip/bin:${PATH} \
-    LD_LIBRARY_PATH=/usr/local/lib64/glibc-compat:/opt/rocm/core/lib:/opt/rocm/core/lib64:${LD_LIBRARY_PATH}
+    LD_LIBRARY_PATH=/opt/rocm/core/lib:/opt/rocm/core/lib64:${LD_LIBRARY_PATH}
 
-# PyArrow TLS workaround (RHELAI-2417)
+# PyArrow TLS workaround (RHELAI-2417). libjemalloc.so.2 is copied from the
+# AIPCC base below - c9s repos do not ship jemalloc.
 ENV LD_PRELOAD=/usr/lib64/libjemalloc.so.2
 
-# System packages (MIDSTREAM ONLY - skipped when DOWNSTREAM=true)
-# ROCm packages are provided by the base image.
-COPY mellanox.repo /etc/yum.repos.d/
+# The channel torch wheel links libmpi.so.40 / libmpi_cxx.so.40, provided by
+# the openmpi package installed below (4.1.6 from c9s AppStream). Without
+# this entry, `import torch` fails with "libmpi_cxx.so.40: cannot open
+# shared object file". No MPI launcher is exposed — the ROCm image is not
+# used for MPI workloads.
+ENV LD_LIBRARY_PATH=/usr/lib64/openmpi/lib:${LD_LIBRARY_PATH}
 
+# System packages (MIDSTREAM ONLY - skipped when DOWNSTREAM=true)
+# ROCm packages are provided by the base image. openmpi provides the
+# libmpi.so.40 / libmpi_cxx.so.40 sonames the channel torch wheel links
+# against. CRB provides the threads/serial64 OpenBLAS variants; snappy,
+# utf8proc and thrift/re2 satisfy pyarrow's native dependencies from the
+# AIPCC channel.
 RUN if [ "${DOWNSTREAM}" != "true" ]; then \
     echo "MIDSTREAM BUILD: Installing system packages..." && \
-    dnf install -y --setopt=install_weak_deps=False \
+    dnf install -y --setopt=install_weak_deps=False --enablerepo=crb \
         perl \
         mesa-libGL \
         skopeo \
+        openmpi \
+        openblas-openmp \
+        openblas-threads \
+        openblas-serial \
+        openblas-openmp64 \
+        openblas-threads64 \
+        openblas-serial64 \
+        numactl \
+        numactl-libs \
+        libgfortran \
+        libquadmath \
+        libgomp \
+        libevent \
         libibverbs-utils \
         infiniband-diags \
         libibumad \
         librdmacm \
         librdmacm-utils \
         rdma-core \
-        numactl-devel \
-        protobuf && \
+        hwloc-libs \
+        pmix \
+        protobuf \
+        snappy \
+        utf8proc \
+        lcms2 \
+        openjpeg2 && \
     dnf clean all && rm -rf /var/cache/dnf/* && \
     # Backward compat symlinks for /opt/rocm
     ln -sfn /opt/rocm/core/include /opt/rocm/include && \
@@ -113,14 +155,26 @@ ARG PYTHON_VERSION
 COPY --from=builder /opt/app-root/lib/python${PYTHON_VERSION}/site-packages /opt/app-root/lib/python${PYTHON_VERSION}/site-packages
 COPY --from=builder /opt/app-root/bin /opt/app-root/bin
 
-# Remove uv from final image (not needed at runtime)
+# Copy native libraries from the AIPCC base (see note above)
+COPY --from=thrift-source /usr/lib64/libthrift-0.24.0.so /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libthriftnb-0.24.0.so /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libthriftz-0.24.0.so /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libre2.so.9 /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libjemalloc.so.2 /usr/lib64/
+# h5py links the hdf5 1.14 sonames; c9s does not ship hdf5 or szip
+# (libsz.so.2 is a hard NEEDED entry of libhdf5).
+COPY --from=thrift-source /usr/lib64/libhdf5.so.310 /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libhdf5_hl.so.310 /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libsz.so.2 /usr/lib64/
+
+# Drop uv inherited from the midstream base (embedded emSign CAs,
+# RHAI-23454 / CVE-2026-114406).
 RUN rm -f /opt/app-root/bin/uv
 
 # Copy license file
 COPY LICENSE.md /licenses/rocm-license.md
 
 # Copy entrypoint
-COPY --chmod=0755 entrypoint-universal.sh /usr/local/bin/entrypoint-universal.sh
 
 # Fix permissions for OpenShift (final stage)
 RUN fix-permissions /opt/app-root -P \
@@ -145,5 +199,7 @@ RUN set -eu; \
 USER 1001
 WORKDIR /opt/app-root/src
 
-ENTRYPOINT ["/usr/local/bin/entrypoint-universal.sh"]
-CMD ["start-notebook.sh"]
+# Clear the base image's S2I entrypoint/CMD — this is a runtime-only image.
+ENTRYPOINT []
+CMD []
+

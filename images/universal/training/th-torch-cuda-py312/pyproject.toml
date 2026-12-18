@@ -3,7 +3,7 @@
 # To regenerate requirements.txt:
 #   uv pip compile --python-platform=linux --python-version=3.12 \
 #     --index-strategy=unsafe-best-match \
-#     --index-url=https://console.redhat.com/api/pypi/public-rhai/rhoai/3.6/cuda13.0-ubi9/simple/ \
+#     --index-url=https://packages.redhat.com/api/pypi/public-rhai/cuda13.0-torch2.13-el9.8/simple/ \
 #     -o requirements.txt pyproject.toml
 #
 # Note: override-dependencies and constraint-dependencies are in [tool.uv] below.
@@ -38,8 +38,8 @@ dependencies = [
     # ML Training and Inference Libraries
     "accelerate>=1.15.0",
     "transformers==5.17.0",
-    "peft==0.20.0",
-    "datasets==5.0.1",
+    "peft==0.22.0",
+    "datasets==5.2.0",
 
     # Core Dependencies
     "tqdm>=4.70.0",
@@ -56,7 +56,7 @@ dependencies = [
     "rich>=15.0.0",
     "tensorboard==2.21.0",
     "bitsandbytes==0.50.2",
-    "liger-kernel==0.8.1",
+    "liger-kernel>=0.8.5",
     "einops==0.8.2",
     "kernels==0.16.1",
 
@@ -65,8 +65,8 @@ dependencies = [
     "tokenizers==0.23.2",
 
     # Training Libraries
-    "trl==1.13.0",
-    "deepspeed==0.19.5",
+    "trl==1.19.0",
+    "deepspeed==0.20.2",
 
     # MLOps
     "mlflow==3.17.2",
@@ -75,22 +75,16 @@ dependencies = [
     "s3fs==2026.6.0",
 
     # Training Frameworks
-    "training_hub[lora,cuda,grpo]==0.11.2",
+    "training_hub[lora,cuda,grpo]==0.12.1",
     "instructlab-training==0.16.2",
     "rhai-innovation-mini-trainer==0.9.0",
-    "unsloth==2026.10.19+rhaiv.0",
+    "unsloth==2026.11.13+rhaiv.0",
     # unsloth imports unsloth_zoo unconditionally but only declares it under extras,
     # so pin it explicitly to the RHAI fork build matching the unsloth release.
-    "unsloth-zoo==2026.10.19+rhaiv.0",
-
-
-    # Kubeflow SDK
-    "kubeflow==0.5.0+rhaiv.0",
-    "kubeflow_spark_api==2.4.0",
-    "pyspark_connect==4.2.0",
+    "unsloth-zoo==2026.11.13+rhaiv.0",
 
     # Model Management
-    "model_registry==0.3.14",
+    "model_registry==0.3.18",
 
     # Flash Attention (pre-built wheel from AIPCC)
     "flash-attn==2.8.3.post1",
@@ -103,7 +97,7 @@ dependencies = [
     "openpipe-art==0.5.18",
 
     # Inference
-    "vllm==0.31.0+rhaiv.2",
+    "vllm==0.31.0+rhaiv.8",
 ]
 
 [tool.uv]
@@ -111,7 +105,7 @@ environments = [
     "sys_platform == 'linux' and implementation_name == 'cpython'",
 ]
 index-strategy = "unsafe-best-match"
-index-url = "https://console.redhat.com/api/pypi/public-rhai/rhoai/3.6/cuda13.0-ubi9/simple/"
+index-url = "https://packages.redhat.com/api/pypi/public-rhai/cuda13.0-torch2.13-el9.8/simple/"
 override-dependencies = [
     "numba==0.67.0",
     "llvmlite==0.49.0",
@@ -122,9 +116,9 @@ override-dependencies = [
     "litellm==1.102.2",
 ]
 constraint-dependencies = [
-    "aiohttp>=3.14.4",
+    "aiohttp>=3.14.5",
     "anyio>=4.15.1",
-    "gitpython>=3.2.0",
+    "gitpython>=3.2.1",
     "pillow>=13.0.0",
     "pyasn1>=0.6.5",
     "pyjwt>=2.15.0",

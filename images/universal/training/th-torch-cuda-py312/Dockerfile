@@ -13,7 +13,11 @@
 ################################################################################
 # Build Arguments
 ################################################################################
-ARG BASE_IMAGE=quay.io/opendatahub/odh-workbench-jupyter-minimal-cuda-py312-ubi9:3.6-v1.50
+# Midstream base image from opendatahub-io/base-containers, pinned by
+# date-based tag + digest. The base's pip.conf defaults to public PyPI +
+# PyTorch CUDA wheels; the --index-url line in requirements.txt redirects
+# pip to the AIPCC content channel for this image's pinned dependencies.
+ARG BASE_IMAGE=quay.io/opendatahub/odh-midstream-cuda-base-13-0:1.20261215.0@sha256:5f65b68e2174e3baa79bd4b599ae8a13591ad2d6273f8ac7af41e7add4fc452a
 ARG PYTHON_VERSION=3.12
 ARG DOWNSTREAM=false
 ARG OPENMPI_VERSION=4.1.6
@@ -36,9 +40,14 @@ COPY --chown=1001:0 pyproject.toml requirements.txt ./
 USER 1001
 WORKDIR /opt/app-root/src
 
-# Install dependencies from AIPCC prod index (pip, not uv — eMudhra / FIPS)
-RUN pip install --no-cache-dir --no-deps \
-    --index-url=https://console.redhat.com/api/pypi/public-rhai/rhoai/3.6/cuda13.0-ubi9/simple/ \
+# Install pinned dependencies. The midstream base's pip.conf points at
+# public PyPI; the --index-url line in requirements.txt overrides it to
+# pull from the AIPCC content channel.
+# PIP_CONFIG_FILE=/dev/null suppresses the base image's pip.conf, which
+# adds public PyPI / PyTorch wheel indexes as extra-index-url. Without this,
+# pip could resolve packages from those indexes instead of the AIPCC channel.
+RUN PIP_CONFIG_FILE=/dev/null pip install --no-cache-dir --no-deps \
+    --index-url=https://packages.redhat.com/api/pypi/public-rhai/cuda13.0-torch2.13-el9.8/simple/ \
     -r /tmp/deps/requirements.txt
 
 # Fix permissions for OpenShift
@@ -49,6 +58,11 @@ RUN chmod -R g+w /opt/app-root/lib/python${PYTHON_VERSION}/site-packages \
 
 # Clean up
 RUN rm -rf /tmp/deps
+
+# NOTE: uv is intentionally excluded from this image. Its embedded
+# webpki-roots contain distrusted emSign CAs (RHAI-23454 /
+# CVE-2026-114406). As a result, GRPO LoRA training (openpipe-art's
+# managed vLLM runtime requires uv) is currently broken — see RHAI-51283.
 
 ################################################################################
 # Build Stage - CUDA-aware OpenMPI from upstream sources
@@ -63,13 +77,15 @@ ARG OPENMPI_SHA256
 
 USER 0
 
-COPY cuda.repo /etc/yum.repos.d/
-# Replace the notebook base's UCX with the CUDA-enabled OpenUCX release.
-# The OpenMPI build uses the OS and CUDA repositories, not Mellanox OFED.
+# Replace the base's UCX with the CUDA-enabled OpenUCX release.
+# The OpenMPI build uses the OS repositories only, not Mellanox OFED or the
+# NVIDIA CUDA repo (nvcc and CUDA headers ship with the base image).
+COPY openmpi-4.1.6.tar.gz /tmp/openmpi.tar.gz
+ARG OPENMPI_VERSION
+ARG OPENMPI_SHA256
 RUN mkdir -p /tmp/ucx-rpms \
  && if [ "${DOWNSTREAM}" != "true" ]; then \
-    dnf install -y --setopt=install_weak_deps=False --disablerepo='mlnx_ofed*' \
-        curl \
+    dnf install -y --setopt=install_weak_deps=False --disablerepo='mlnx_ofed*' --disablerepo=cuda-rhel9-x86_64 \
         gcc \
         gcc-c++ \
         make \
@@ -77,7 +93,6 @@ RUN mkdir -p /tmp/ucx-rpms \
         tar \
         gzip \
         bzip2 \
-        cuda-cudart-devel-13-0 \
         rdma-core-devel \
         libibverbs-devel \
         librdmacm-devel \
@@ -85,7 +100,7 @@ RUN mkdir -p /tmp/ucx-rpms \
         libevent-devel \
         pmix-devel \
         zlib-devel \
- && curl -fsSLo /tmp/ucx.tar.bz2 \
+ && curl -fsSL -A "curl/8.0" -o /tmp/ucx.tar.bz2 \
         "https://github.com/openucx/ucx/releases/download/v${UCX_VERSION}/ucx-${UCX_VERSION}-rocky9-mofed24.10-cuda13-x86_64.tar.bz2" \
  && echo "${UCX_SHA256}  /tmp/ucx.tar.bz2" | sha256sum -c - \
  && tar -xjf /tmp/ucx.tar.bz2 -C /tmp/ucx-rpms \
@@ -102,9 +117,7 @@ RUN mkdir -p /tmp/ucx-rpms \
  fi
 
 RUN if [ "${DOWNSTREAM}" != "true" ]; then \
-    curl -fsSLo /tmp/openmpi.tar.gz \
-        "https://download.open-mpi.org/release/open-mpi/v4.1/openmpi-${OPENMPI_VERSION}.tar.gz" \
- && echo "${OPENMPI_SHA256}  /tmp/openmpi.tar.gz" | sha256sum -c - \
+        echo "${OPENMPI_SHA256}  /tmp/openmpi.tar.gz" | sha256sum -c - \
  && tar -xzf /tmp/openmpi.tar.gz -C /tmp \
  && cd "/tmp/openmpi-${OPENMPI_VERSION}" \
  && rm -rf /usr/lib64/openmpi \
@@ -135,13 +148,19 @@ RUN if [ "${DOWNSTREAM}" != "true" ]; then \
 ################################################################################
 # Final Stage - FIPS-friendly Runtime
 ################################################################################
+# Copy native libraries from the AIPCC base that the channel wheels link
+# against but c9s repos do not provide: thrift and re2 (pyarrow), libzmq
+# (pyzmq, required by vllm), and libnccl (the torch wheel needs symbols from
+# nccl 2.30.x, e.g. ncclCommResume, which the base's libnccl 2.28.3 lacks).
+FROM quay.io/aipcc/base-images/cuda13.0-torch2.13-el9.8:cuda13.0-torch2.13-1796874016@sha256:a5af37d31d580792e04f4e87c0291114491ff61e6ba85ecb1c1b043ecaee17f9 AS thrift-source
+
 FROM ${BASE_IMAGE} AS final
 
 LABEL name="th-torch-cuda-py312" \
-      summary="CUDA 13.0.2 Python 3.12 Training Hub 11 PyTorch 2.13.0 image on UBI9" \
-      description="Universal CUDA training image combining Jupyter workbench and runtime ML stack on UBI9" \
-      io.k8s.display-name="CUDA Python 3.12 Universal Training Image" \
-      io.k8s.description="Universal CUDA training image: Jupyter workbench by default; runtime when command provided."
+      summary="CUDA 13.0 Python 3.12 Training Hub 12 PyTorch 2.13.0 image on UBI9" \
+      description="CUDA training image - runtime ML stack on UBI9" \
+      io.k8s.display-name="CUDA Python 3.12 Training Runtime Image" \
+      io.k8s.description="CUDA training image: runtime by default."
 
 USER 0
 WORKDIR /opt/app-root/src
@@ -171,15 +190,29 @@ ENV NVIDIA_VISIBLE_DEVICES=all \
     XLA_FLAGS=--xla_gpu_cuda_data_dir=/usr/local/cuda
 
 # System packages (MIDSTREAM ONLY - skipped when DOWNSTREAM=true)
-# Repo files for CUDA and RDMA packages
-COPY cuda.repo /etc/yum.repos.d/
-
+# CUDA toolkit, nvcc, cudart and libnccl are pre-installed in the base image,
+# so the NVIDIA CUDA repo is not needed and is disabled for determinism.
+# CRB provides the threads/serial64 OpenBLAS variants; snappy, utf8proc and
+# thrift/re2 satisfy pyarrow's native dependencies from the AIPCC channel.
 RUN if [ "${DOWNSTREAM}" != "true" ]; then \
     echo "MIDSTREAM BUILD: Installing system packages..." && \
-    dnf install -y --setopt=install_weak_deps=False --disablerepo='mlnx_ofed*' \
+    dnf install -y --setopt=install_weak_deps=False \
+        --enablerepo=crb --disablerepo='mlnx_ofed*' --disablerepo=cuda-rhel9-x86_64 \
         perl \
         mesa-libGL \
         skopeo \
+        openblas-openmp \
+        openblas-threads \
+        openblas-serial \
+        openblas-openmp64 \
+        openblas-threads64 \
+        openblas-serial64 \
+        numactl \
+        numactl-libs \
+        libgfortran \
+        libquadmath \
+        libgomp \
+        libevent \
         libibverbs-utils \
         infiniband-diags \
         libibumad \
@@ -188,10 +221,10 @@ RUN if [ "${DOWNSTREAM}" != "true" ]; then \
         librdmacm-utils \
         rdma-core \
         protobuf \
-        cuda-cudart-devel-13-0 \
-        cuda-nvcc-13-0 \
-        libnccl-2.30.7-1+cuda13.3 \
-        libnccl-devel-2.30.7-1+cuda13.3 && \
+        snappy \
+        utf8proc \
+        hwloc-libs \
+        pmix && \
     dnf clean all && rm -rf /var/cache/dnf/*; \
 else \
     echo "DOWNSTREAM BUILD: Skipping system packages (provided by base image)"; \
@@ -206,7 +239,7 @@ ARG PYTHON_VERSION
 COPY --from=builder /opt/app-root/lib/python${PYTHON_VERSION}/site-packages /opt/app-root/lib/python${PYTHON_VERSION}/site-packages
 COPY --from=builder /opt/app-root/bin /opt/app-root/bin
 RUN if [ "${DOWNSTREAM}" != "true" ]; then \
-    dnf remove -y --noautoremove --disablerepo='mlnx_ofed*' openmpi openmpi-devel \
+    dnf remove -y --noautoremove --disablerepo='mlnx_ofed*' --disablerepo=cuda-rhel9-x86_64 openmpi openmpi-devel \
     && rm -rf /usr/lib64/openmpi \
     && dnf clean all \
     && ! rpm -q openmpi openmpi-devel; \
@@ -242,16 +275,16 @@ RUN pip uninstall --yes opencv-python-headless polyfile-weave 2>/dev/null || tru
 RUN ln -sf /usr/local/cuda/lib64/libcudart.so \
     /opt/app-root/lib/python${PYTHON_VERSION}/site-packages/tilelang/lib/libcudart_stub.so
 
-# Drop uv inherited from the CUDA notebook base. Its embedded webpki-roots still
-# contain distrusted emSign CAs (RHAI-23454 / CVE-2026-114406). openpipe-art does
-# not require uv at runtime — the CPU image already ships without it.
-RUN rm -f /opt/app-root/bin/uv /opt/app-root/bin/uvx
+# Copy native libraries from the AIPCC base (see note above)
+COPY --from=thrift-source /usr/lib64/libthrift-0.24.0.so /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libthriftnb-0.24.0.so /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libthriftz-0.24.0.so /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libre2.so.9 /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libzmq.so.5 /usr/lib64/
+# Overwrites the base's libnccl 2.28.3 with the version torch was built against
+COPY --from=thrift-source /usr/lib64/libnccl.so.2 /usr/lib64/
 
-# The SDK replaces the container entrypoint and execs an MPI launcher directly,
-# so uid_entrypoint never runs on the launcher. The wrapper is linked at
-# /usr/local/bin/mpirun and /usr/local/bin/mpiexec, which PATH lists before
-# /usr/lib64/openmpi/bin.
-RUN dnf install -y --setopt=install_weak_deps=False --disablerepo='mlnx_ofed*' openssh-server && dnf clean all \
+RUN dnf install -y --setopt=install_weak_deps=False --disablerepo='mlnx_ofed*' --disablerepo=cuda-rhel9-x86_64 openssh-server && dnf clean all \
  && mkdir -p /var/run/sshd /home/mpiuser/.openmpi \
  && if [ "${DOWNSTREAM}" != "true" ]; then \
       /usr/lib64/openmpi/bin/mpirun --version | grep -F "mpirun (Open MPI) ${OPENMPI_VERSION}"; \
@@ -293,11 +326,15 @@ RUN if [ "${DOWNSTREAM}" != "true" ]; then \
     && ucx_info -v | grep -q -- '--with-cuda'; \
  fi
 
+# Drop uv inherited from the midstream base (embedded emSign CAs,
+# RHAI-23454 / CVE-2026-114406). GRPO LoRA training is broken without it
+# (RHAI-51283).
+RUN rm -f /opt/app-root/bin/uv /opt/app-root/bin/uvx
+
 # Copy license file
 COPY LICENSE.md /licenses/cuda-license.md
 
 # Copy entrypoint
-COPY --chmod=0755 entrypoint-universal.sh /usr/local/bin/entrypoint-universal.sh
 
 # Fix permissions for OpenShift (final stage)
 RUN fix-permissions /opt/app-root -P \
@@ -317,5 +354,6 @@ RUN set -eu; \
 USER 1001
 WORKDIR /opt/app-root/src
 
-ENTRYPOINT ["/usr/local/bin/entrypoint-universal.sh"]
-CMD ["start-notebook.sh"]
+# Clear the base image's S2I entrypoint/CMD — this is a runtime-only image.
+ENTRYPOINT []
+CMD []

@@ -3,7 +3,7 @@
 # To regenerate requirements.txt:
 #   uv pip compile --python-platform=linux --python-version=3.12 \
 #     --index-strategy=unsafe-best-match \
-#     --index-url=https://console.redhat.com/api/pypi/public-rhai/rhoai/3.6/cpu-ubi9/simple/ \
+#     --index-url=https://packages.redhat.com/api/pypi/public-rhai/cpu-torch2.13-el9.8/simple/ \
 #     -o requirements.txt pyproject.toml
 #
 
@@ -31,9 +31,9 @@ dependencies = [
     # ML Training and Inference Libraries
     "accelerate>=1.15.0",
     "transformers==5.17.0",
-    "peft==0.20.0",
-    "datasets==5.0.1",
-    "trl==1.13.0",
+    "peft==0.22.0",
+    "datasets==5.2.0",
+    "trl==1.19.0",
 
     # Deep Learning Utilities (CPU-compatible)
     "einops==0.8.2",
@@ -59,20 +59,15 @@ dependencies = [
     "mlflow==3.17.2",
 
     # Training Frameworks
-    "training_hub==0.11.2",
+    "training_hub==0.12.1",
     "instructlab-training==0.16.2",
     "rhai-innovation-mini-trainer==0.9.0",
-
-    # Kubeflow SDK
-    "kubeflow==0.5.0+rhaiv.0",
-    "kubeflow_spark_api==2.4.0",
-    "pyspark_connect==4.2.0",
 
     # OpenPipe ART
     "openpipe-art==0.5.18",
 
     # Model Management
-    "model_registry==0.3.14",
+    "model_registry==0.3.18",
 
     # Note: GPU-specific packages are NOT included:
     # - flash-attn (requires CUDA/ROCm)
@@ -90,7 +85,7 @@ environments = [
     "sys_platform == 'linux' and implementation_name == 'cpython'",
 ]
 index-strategy = "unsafe-best-match"
-index-url = "https://console.redhat.com/api/pypi/public-rhai/rhoai/3.6/cpu-ubi9/simple/"
+index-url = "https://packages.redhat.com/api/pypi/public-rhai/cpu-torch2.13-el9.8/simple/"
 override-dependencies = [
     "litellm==1.102.2",
     "numpy==2.4.6",
@@ -100,10 +95,10 @@ override-dependencies = [
 ]
 constraint-dependencies = [
     "grpcio>=1.85.1",
-    "aiohttp>=3.14.4",
+    "aiohttp>=3.14.5",
     "anyio>=4.15.1",
     "certifi>=2026.10.19",
-    "gitpython>=3.2.0",
+    "gitpython>=3.2.1",
     "pillow>=13.0.0",
     "litellm>=1.101.0",
     "markdown>=3.11.3",
