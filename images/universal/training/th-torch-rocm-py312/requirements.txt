@@ -141,7 +141,7 @@ email-validator==2.4.0
     # via pydantic
 fastapi==0.168.0
     # via mlflow-skinny
-filelock==4.5.3
+filelock==4.6.0
     # via
     #   -c (workspace)
     #   datasets
@@ -450,7 +450,7 @@ pillow==13.0.0
     #   unsloth-zoo
 pip==26.3.1
     # via th-torch-rocm-universal-image (pyproject.toml)
-platformdirs==4.14.10
+platformdirs==4.15.0
     # via sigstore
 pluggy==1.7.0
     # via pytest
@@ -776,7 +776,7 @@ urllib3==2.8.0
     #   sigstore
     #   training-hub
     #   tuf
-uvicorn==0.56.0
+uvicorn==0.57.0
     # via mlflow-skinny
 wcwidth==0.9.6
     # via prettytable
