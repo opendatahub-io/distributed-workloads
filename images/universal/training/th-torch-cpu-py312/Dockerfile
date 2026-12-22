@@ -148,6 +148,7 @@ RUN dnf install -y --setopt=install_weak_deps=False \
 COPY --from=thrift-source /usr/lib64/libthrift-0.24.0.so /usr/lib64/
 COPY --from=thrift-source /usr/lib64/libthriftnb-0.24.0.so /usr/lib64/
 COPY --from=thrift-source /usr/lib64/libthriftz-0.24.0.so /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libre2.so.9 /usr/lib64/
 
 # SSH server for MPI remote launch
 RUN dnf install -y --setopt=install_weak_deps=False openssh-server && dnf clean all \
