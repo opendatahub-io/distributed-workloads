@@ -1,3 +1,4 @@
+# A dummy comment to test this release push yaml triggers the konflux build
 apiVersion: tekton.dev/v1
 kind: PipelineRun
 metadata:
