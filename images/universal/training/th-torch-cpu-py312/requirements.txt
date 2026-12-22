@@ -115,7 +115,7 @@ cryptography==50.0.2
     #   pdfminer-six
 cycler==0.12.1
     # via matplotlib
-databricks-sdk==0.175.0
+databricks-sdk==0.178.0
     # via
     #   mlflow-skinny
     #   mlflow-tracing
@@ -142,13 +142,13 @@ docker==7.2.0
     # via mlflow
 einops==0.8.2
     # via th-torch-cpu-universal-image (pyproject.toml)
-fastapi==0.168.0
+fastapi==0.168.3
     # via mlflow-skinny
 fastuuid==0.14.0
     # via litellm
 fickling==0.1.13
     # via polyfile-weave
-filelock==4.5.3
+filelock==4.6.2
     # via
     #   -c (workspace)
     #   datasets
@@ -183,7 +183,7 @@ gitpython==3.2.1
     # via
     #   -c (workspace)
     #   mlflow-skinny
-google-auth==2.63.5
+google-auth==2.63.7
     # via databricks-sdk
 googleapis-common-protos==1.76.0
     # via opentelemetry-exporter-otlp-proto-http
@@ -201,7 +201,7 @@ graphql-relay==3.2.0
     # via graphene
 graphviz==0.21
     # via polyfile-weave
-grpcio==1.86.0
+grpcio==1.86.1
     # via
     #   -c (workspace)
     #   tensorboard
@@ -260,7 +260,7 @@ jinja2==3.1.6
     #   torch
     #   training-hub
     #   trl
-jiter==0.19.0
+jiter==0.21.0
     # via openai
 jmespath==1.1.0
     # via
@@ -294,7 +294,7 @@ markdown==3.11.4
     # via
     #   -c (workspace)
     #   tensorboard
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via rich
 markupsafe==3.0.4
     # via
@@ -320,7 +320,7 @@ mpmath==1.3.0
     # via
     #   sympy
     #   training-hub
-multidict==7.2.1
+multidict==7.3.0
     # via
     #   aiobotocore
     #   aiohttp
@@ -340,7 +340,7 @@ networkx==3.7
     #   polyfile-weave
     #   torch
     #   training-hub
-ninja==1.13.0
+ninja==1.13.2
     # via rhai-innovation-mini-trainer
 numba==0.67.0
     # via
@@ -377,7 +377,7 @@ openai==2.54.0
     #   openpipe-art
 openpipe-art==0.5.18
     # via th-torch-cpu-universal-image (pyproject.toml)
-opentelemetry-api==1.46.1
+opentelemetry-api==1.46.2
     # via
     #   fastapi
     #   mlflow-skinny
@@ -387,28 +387,28 @@ opentelemetry-api==1.46.1
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
     #   weave
-opentelemetry-exporter-http-transport==0.67b1
+opentelemetry-exporter-http-transport==0.67b2
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-common==0.67b1
+opentelemetry-exporter-otlp-common==0.67b2
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-proto-common==1.46.1
+opentelemetry-exporter-otlp-proto-common==1.46.2
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-proto-http==1.46.1
+opentelemetry-exporter-otlp-proto-http==1.46.2
     # via weave
-opentelemetry-proto==1.46.1
+opentelemetry-proto==1.46.2
     # via
     #   mlflow-skinny
     #   mlflow-tracing
     #   opentelemetry-exporter-otlp-proto-common
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-sdk==1.46.1
+opentelemetry-sdk==1.46.2
     # via
     #   mlflow-skinny
     #   mlflow-tracing
     #   opentelemetry-exporter-otlp-common
     #   opentelemetry-exporter-otlp-proto-http
     #   weave
-opentelemetry-semantic-conventions==0.67b1
+opentelemetry-semantic-conventions==0.67b2
     # via opentelemetry-sdk
 packaging==26.4
     # via
@@ -516,7 +516,7 @@ pygments==2.21.0
     # via
     #   pytest
     #   rich
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via
     #   matplotlib
     #   training-hub
@@ -535,7 +535,7 @@ python-dotenv==1.2.4
     #   litellm
     #   mlflow-skinny
     #   pydantic-settings
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via
     #   accelerate
     #   datasets
@@ -584,7 +584,7 @@ rpds-py==2026.9.1
     #   referencing
 s3fs==2026.6.0
     # via th-torch-cpu-universal-image (pyproject.toml)
-s3transfer==0.19.3
+s3transfer==0.19.4
     # via boto3
 safetensors==0.8.0
     # via
@@ -678,7 +678,7 @@ torch==2.13.0
     #   trl
 torchvision==0.28.0
     # via timm
-tqdm==4.70.1
+tqdm==4.70.2
     # via
     #   -c (workspace)
     #   th-torch-cpu-universal-image (pyproject.toml)
@@ -703,7 +703,7 @@ trl==1.19.0
     # via
     #   th-torch-cpu-universal-image (pyproject.toml)
     #   instructlab-training
-typer==0.29.3
+typer==0.29.4
     # via
     #   openpipe-art
     #   rhai-innovation-mini-trainer
@@ -739,7 +739,7 @@ typing-inspection==0.4.5
     #   fastapi
     #   pydantic
     #   pydantic-settings
-urllib3==2.8.0
+urllib3==2.8.1
     # via
     #   -c (workspace)
     #   botocore
@@ -748,7 +748,7 @@ urllib3==2.8.0
     #   requests
     #   sentry-sdk
     #   training-hub
-uvicorn==0.56.0
+uvicorn==0.58.0
     # via mlflow-skinny
 wcwidth==0.9.6
     # via prettytable
