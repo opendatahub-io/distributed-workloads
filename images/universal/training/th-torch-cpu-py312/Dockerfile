@@ -99,7 +99,10 @@ RUN if [ "${DOWNSTREAM}" != "true" ]; then \
         libgfortran \
         libquadmath \
         libgomp \
-        libevent && \
+        libevent \
+        utf8proc \
+        lcms2 \
+        openjpeg2 && \
     dnf clean all && rm -rf /var/cache/dnf/*; \
 else \
     echo "DOWNSTREAM BUILD: Skipping system packages (provided by base image)"; \
@@ -149,6 +152,7 @@ COPY --from=thrift-source /usr/lib64/libthrift-0.24.0.so /usr/lib64/
 COPY --from=thrift-source /usr/lib64/libthriftnb-0.24.0.so /usr/lib64/
 COPY --from=thrift-source /usr/lib64/libthriftz-0.24.0.so /usr/lib64/
 COPY --from=thrift-source /usr/lib64/libre2.so.9 /usr/lib64/
+COPY --from=thrift-source /usr/lib64/libsnappy.so.1 /usr/lib64/
 
 # SSH server for MPI remote launch
 RUN dnf install -y --setopt=install_weak_deps=False openssh-server && dnf clean all \
