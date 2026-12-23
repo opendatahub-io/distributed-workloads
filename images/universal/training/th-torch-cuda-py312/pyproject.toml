@@ -113,7 +113,7 @@ override-dependencies = [
     "tilelang==0.1.12",
     "protobuf==7.36.1",
     "numpy==2.4.6",
-    "litellm==1.102.2",
+    "litellm==1.113.0",
 ]
 constraint-dependencies = [
     "aiohttp>=3.14.5",
