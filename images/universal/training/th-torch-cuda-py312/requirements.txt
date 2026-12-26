@@ -1,4 +1,5 @@
 --index-url https://packages.redhat.com/api/pypi/public-rhai/cuda13.0-torch2.13-el9.8/simple/
+
 abnf==2.2.0
     # via polyfile-weave
 absl-py==2.5.1
@@ -48,7 +49,7 @@ annotated-doc==0.0.7
     #   typer
 annotated-types==0.8.0
     # via pydantic
-anthropic==2.20.0
+anthropic==2.24.0
     # via vllm
 antlr4-python3-runtime==4.9.3
     # via
@@ -174,7 +175,7 @@ cuda-core==1.1.1
     # via
     #   nccl-extensions
     #   nccl4py
-cuda-pathfinder==1.9.1
+cuda-pathfinder==1.10.1
     # via
     #   cuda-bindings
     #   cuda-core
@@ -188,13 +189,13 @@ cuda-python==13.0.3
     #   nvidia-cutlass-dsl-libs-core
     #   nvidia-cutlass-dsl-libs-cu12
     #   nvidia-cutlass-dsl-libs-cu13
-cuda-tile==1.8.1
+cuda-tile==1.9.0
     # via flashinfer-python
 cut-cross-entropy==25.1.1
     # via unsloth-zoo
 cycler==0.12.1
     # via matplotlib
-databricks-sdk==0.175.0
+databricks-sdk==0.180.0
     # via
     #   mlflow-skinny
     #   mlflow-tracing
@@ -255,9 +256,9 @@ fastapi==0.136.3
     #   mlflow-skinny
     #   model-hosting-container-standards
     #   vllm
-fastapi-cli==0.0.34
+fastapi-cli==0.0.35
     # via fastapi
-fastapi-cloud-cli==0.29.2
+fastapi-cloud-cli==0.29.3
     # via fastapi-cli
 fastar==0.12.0
     # via
@@ -269,7 +270,7 @@ fastuuid==0.14.0
     # via litellm
 fickling==0.1.13
     # via polyfile-weave
-filelock==4.5.3
+filelock==4.7.0
     # via
     #   -c (workspace)
     #   datasets
@@ -314,7 +315,7 @@ gitpython==3.2.1
     # via
     #   -c (workspace)
     #   mlflow-skinny
-google-auth==2.63.5
+google-auth==2.63.7
     # via databricks-sdk
 googleapis-common-protos==1.76.0
     # via
@@ -334,7 +335,7 @@ graphql-relay==3.2.0
     # via graphene
 graphviz==0.21
     # via polyfile-weave
-grpcio==1.86.0
+grpcio==1.86.1
     # via
     #   opentelemetry-exporter-otlp-proto-grpc
     #   tensorboard
@@ -429,7 +430,7 @@ jinja2==3.1.6
     #   torch
     #   training-hub
     #   trl
-jiter==0.19.0
+jiter==0.21.0
     # via
     #   anthropic
     #   openai
@@ -466,7 +467,7 @@ kiwisolver==1.5.1
     # via matplotlib
 lark==1.2.2
     # via vllm
-liger-kernel==0.8.6
+liger-kernel==0.8.7
     # via
     #   th-torch-cuda-universal-image (pyproject.toml)
     #   instructlab-training
@@ -500,7 +501,7 @@ markdown==3.11.4
     # via
     #   -c (workspace)
     #   tensorboard
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via rich
 markupsafe==3.0.4
     # via
@@ -512,9 +513,9 @@ matplotlib==3.11.2
     # via
     #   mlflow
     #   training-hub
-mcp==2.3.0
+mcp==2.4.0
     # via vllm
-mcp-types==2.3.0
+mcp-types==2.4.0
     # via mcp
 mdurl==0.1.2
     # via markdown-it-py
@@ -544,7 +545,7 @@ msgspec==0.23.0
     # via
     #   unsloth-zoo
     #   vllm
-multidict==7.2.1
+multidict==7.3.0
     # via
     #   aiobotocore
     #   aiohttp
@@ -572,7 +573,7 @@ networkx==3.7
     #   polyfile-weave
     #   torch
     #   training-hub
-ninja==1.13.0
+ninja==1.13.2
     # via
     #   causal-conv1d
     #   deepspeed
@@ -675,7 +676,7 @@ openpipe-art==0.5.18
     # via
     #   th-torch-cuda-universal-image (pyproject.toml)
     #   training-hub
-opentelemetry-api==1.46.1
+opentelemetry-api==1.46.2
     # via
     #   anthropic
     #   mcp
@@ -688,32 +689,32 @@ opentelemetry-api==1.46.1
     #   opentelemetry-semantic-conventions
     #   vllm
     #   weave
-opentelemetry-exporter-http-transport==0.67b1
+opentelemetry-exporter-http-transport==0.67b2
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp==1.46.1
+opentelemetry-exporter-otlp==1.46.2
     # via vllm
-opentelemetry-exporter-otlp-common==0.67b1
+opentelemetry-exporter-otlp-common==0.67b2
     # via
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-proto-common==1.46.1
+opentelemetry-exporter-otlp-proto-common==1.46.2
     # via
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-proto-grpc==1.46.1
+opentelemetry-exporter-otlp-proto-grpc==1.46.2
     # via opentelemetry-exporter-otlp
-opentelemetry-exporter-otlp-proto-http==1.46.1
+opentelemetry-exporter-otlp-proto-http==1.46.2
     # via
     #   opentelemetry-exporter-otlp
     #   weave
-opentelemetry-proto==1.46.1
+opentelemetry-proto==1.46.2
     # via
     #   mlflow-skinny
     #   mlflow-tracing
     #   opentelemetry-exporter-otlp-proto-common
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-sdk==1.46.1
+opentelemetry-sdk==1.46.2
     # via
     #   mlflow-skinny
     #   mlflow-tracing
@@ -723,7 +724,7 @@ opentelemetry-sdk==1.46.1
     #   opentelemetry-semantic-conventions-ai
     #   vllm
     #   weave
-opentelemetry-semantic-conventions==0.67b1
+opentelemetry-semantic-conventions==0.67b2
     # via
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions-ai
@@ -790,7 +791,7 @@ pillow==13.0.0
     #   vllm
 pip==26.3.1
     # via th-torch-cuda-universal-image (pyproject.toml)
-platformdirs==4.14.10
+platformdirs==4.16.0
     # via sigstore
 pluggy==1.7.0
     # via pytest
@@ -800,7 +801,7 @@ polyfile-weave==0.5.9
     # via weave
 prettytable==3.19.0
     # via skops
-prometheus-client==0.26.0
+prometheus-client==0.27.0
     # via
     #   prometheus-fastapi-instrumentator
     #   vllm
@@ -853,7 +854,7 @@ pyasn1==0.6.5
     #   pyasn1-modules
 pyasn1-modules==0.4.2
     # via google-auth
-pybase64==1.5.3
+pybase64==1.5.4
     # via vllm
 pycountry==26.2.16
     # via pydantic-extra-types
@@ -908,7 +909,7 @@ pyjwt==2.15.1
     #   -c (workspace)
     #   mcp
     #   sigstore
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via
     #   matplotlib
     #   training-hub
@@ -930,11 +931,11 @@ python-dotenv==1.2.4
     #   uvicorn
 python-json-logger==4.2.0
     # via vllm
-python-multipart==0.0.34
+python-multipart==0.0.37
     # via
     #   fastapi
     #   mcp
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via
     #   accelerate
     #   datasets
@@ -963,7 +964,7 @@ referencing==0.37.0
     # via
     #   jsonschema
     #   jsonschema-specifications
-regex==2026.12.10
+regex==2026.12.19
     # via
     #   tiktoken
     #   training-hub
@@ -1014,7 +1015,7 @@ rpds-py==2026.9.1
     #   referencing
 s3fs==2026.6.0
     # via th-torch-cuda-universal-image (pyproject.toml)
-s3transfer==0.19.3
+s3transfer==0.19.5
     # via boto3
 safetensors==0.8.0
     # via
@@ -1090,9 +1091,9 @@ sqlparse==0.6.1
     # via
     #   -c (workspace)
     #   mlflow-skinny
-sse-starlette==3.7.3
+sse-starlette==4.0.1
     # via mcp
-starlette==1.10.0
+starlette==1.11.2
     # via
     #   -c (workspace)
     #   fastapi
@@ -1187,7 +1188,7 @@ torchvision==0.28.0
     # via
     #   timm
     #   vllm
-tqdm==4.70.1
+tqdm==4.70.2
     # via
     #   th-torch-cuda-universal-image (pyproject.toml)
     #   datasets
@@ -1304,7 +1305,7 @@ unsloth==2026.11.13+rhaiv.0
     #   training-hub
 unsloth-zoo==2026.11.13+rhaiv.0
     # via th-torch-cuda-universal-image (pyproject.toml)
-urllib3==2.8.0
+urllib3==2.8.1
     # via
     #   -c (workspace)
     #   botocore
@@ -1316,7 +1317,7 @@ urllib3==2.8.0
     #   sigstore
     #   training-hub
     #   tuf
-uvicorn==0.56.0
+uvicorn==0.58.0
     # via
     #   fastapi
     #   fastapi-cli
